@@ -18,15 +18,18 @@
     @apply inline-flex items-center justify-center rounded-2xl bg-teal-600/90 hover:bg-teal-500 text-white font-semibold px-5 py-2.5 text-sm shadow-[0_4px_16px_rgba(20,184,166,0.3)] backdrop-blur-md border border-white/20 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
   }
   .input-field {
-    @apply flex h-11 w-full rounded-2xl border border-slate-200/80 bg-white/70 px-4 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 focus-visible:border-teal-500/80 backdrop-blur-xl transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/[0.04] dark:border-white/10 dark:text-white dark:placeholder:text-slate-500 dark:ring-offset-slate-950 dark:focus-visible:border-teal-400/50 dark:focus-visible:ring-teal-400/30;
+    @apply flex h-11 w-full rounded-2xl border border-slate-200/80 bg-white/70 px-4 py-2 text-sm ring-offset-white file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500/50 focus-visible:border-teal-500/80 backdrop-blur-xl transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white/4 dark:border-white/10 dark:text-white dark:placeholder:text-slate-500 dark:ring-offset-slate-950 dark:focus-visible:border-teal-400/50 dark:focus-visible:ring-teal-400/30;
   }
   .card {
-    @apply rounded-[2rem] border border-white/60 bg-white/70 backdrop-blur-2xl text-slate-900 transition-all duration-300 hover:border-white/90 hover:scale-[1.003] dark:border-white/[0.09] dark:bg-slate-900/40 dark:backdrop-blur-2xl dark:text-slate-50 dark:hover:border-white/20;
+    @apply rounded-4xl border border-white/60 bg-white/70 backdrop-blur-2xl text-slate-900 transition-all duration-300 hover:border-white/90 hover:scale-[1.003] dark:border-white/20 dark:text-slate-50 dark:hover:border-white/30;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), inset 0 1px 1px 0 rgba(255, 255, 255, 0.7);
   }
 
   .dark .card {
-    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.3);
+    background: rgba(13, 20, 36, 0.45);
+    backdrop-filter: blur(36px) saturate(220%);
+    -webkit-backdrop-filter: blur(36px) saturate(220%);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5), inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4);
   }
 
   /* 🍏 Apple Liquid Glass (Vibrancy & Refraction simulation) */
@@ -39,27 +42,55 @@
   }
 
   .dark .liquid-glass {
-    background: rgba(15, 23, 42, 0.45);
-    backdrop-filter: blur(32px) saturate(210%);
-    -webkit-backdrop-filter: blur(32px) saturate(210%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.55), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.25);
+    background: rgba(10, 16, 32, 0.42);
+    backdrop-filter: blur(36px) saturate(220%);
+    -webkit-backdrop-filter: blur(36px) saturate(220%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 16px 48px 0 rgba(0, 0, 0, 0.5), inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px 0 rgba(0, 0, 0, 0.4);
   }
 
   .liquid-glass-pill {
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04), inset 0 1px 0.5px rgba(255, 255, 255, 0.7);
   }
 
   .dark .liquid-glass-pill {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(24px) saturate(190%);
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0.5px rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(28px) saturate(220%);
+    -webkit-backdrop-filter: blur(28px) saturate(220%);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  }
+
+  /* 🍏 Phase 3: Spatial Micro-Interactions & Gloss Reflections */
+  .glass-glare {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-glare::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.08) 46%, rgba(255, 255, 255, 0.2) 50%, transparent 56%);
+    transform: translateX(-120%);
+    transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .glass-glare:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* SF-Style Tabular Numeric Formatting */
+  .font-sf-mono {
+    font-feature-settings: "tnum" 1, "ss01" 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
   }
 }
 

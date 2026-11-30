@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { getExpenseNameWithEmoji } from '../lib/emojiUtils';
 import { startOfDay, startOfMonth, startOfYear, format, parseISO, getDaysInMonth, getDay, isSameMonth, isToday } from 'date-fns';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
-import { IndianRupee, TrendingUp, Calendar, CreditCard, Loader2, ChevronLeft, ChevronRight, PieChart as PieChartIcon, GripHorizontal, Trophy, Mic } from 'lucide-react';
+import { IndianRupee, TrendingUp, Calendar, CreditCard, Loader2, ChevronLeft, ChevronRight, PieChart as PieChartIcon, GripHorizontal, Trophy, Mic, Sparkles, Users } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { set as idbSet } from 'idb-keyval';
 
 import { requestNotificationPermission } from '../lib/firebase';
 import { usePageGreeting } from '../hooks/usePageGreeting';
@@ -21,6 +22,9 @@ export default function Dashboard() {
   const [categoryData, setCategoryData] = useState([]);
   const [calendarData, setCalendarData] = useState({}); // { 'YYYY-MM-DD': amount }
   const [calendarMonth, setCalendarMonth] = useState(new Date());
+  const [pendingSplitsCount, setPendingSplitsCount] = useState(0);
+  const [jarsCount, setJarsCount] = useState(0);
+  const quickScanInputRef = useRef(null);
   
   const navigate = useNavigate();
   const [showNotificationPrompt, setShowNotificationPrompt] = useState(false);
@@ -58,6 +62,28 @@ export default function Dashboard() {
   useEffect(() => {
     if (user) {
       fetchDashboardData();
+      
+      // Fetch Liquid Dock metadata
+      const fetchDockMeta = async () => {
+        try {
+          const { count: splitCount } = await supabase
+            .from('splits')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('status', 'pending');
+          if (splitCount !== null && splitCount !== undefined) setPendingSplitsCount(splitCount);
+
+          const { count: goalsCount } = await supabase
+            .from('user_goals')
+            .select('*', { count: 'exact', head: true })
+            .eq('user_id', user.id);
+          if (goalsCount !== null && goalsCount !== undefined) setJarsCount(goalsCount);
+        } catch (e) {
+          // ignore
+        }
+      };
+      fetchDockMeta();
+
       if ('Notification' in window && Notification.permission === 'default') {
         setShowNotificationPrompt(true);
       }
@@ -67,11 +93,25 @@ export default function Dashboard() {
 
       const handleExpenseAdded = () => {
         fetchDashboardData();
+        fetchDockMeta();
       };
       window.addEventListener('expense-added', handleExpenseAdded);
       return () => window.removeEventListener('expense-added', handleExpenseAdded);
     }
   }, [user]);
+
+  const handleQuickScanFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        await idbSet('shared-image', file);
+        navigate('/add');
+      } catch (err) {
+        console.error('Quick scan file storage failed:', err);
+        navigate('/add');
+      }
+    }
+  };
 
   const handleEnableNotifications = async () => {
     if (!user) return;
@@ -291,44 +331,78 @@ export default function Dashboard() {
         </div>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Dashboard</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Overview of your expenses and financial activity.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-teal-500/20 text-teal-300 border border-teal-400/30 shadow-[0_0_12px_rgba(20,184,166,0.3)]">Liquid Glass</span>
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Dashboard</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Overview of your expenses and financial activity.</p>
         </div>
-        <div className="hidden sm:flex items-center gap-2.5">
-          <button
-            onClick={() => window.dispatchEvent(new CustomEvent('open-voice-assistant'))}
-            className="h-10 px-4 bg-linear-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-slate-950 font-bold rounded-xl flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-teal-500/20 cursor-pointer"
-          >
-            <Mic className="h-4 w-4" />
-            <span>Voice Log</span>
-          </button>
-          <Link 
-            to="/more/goals"
-            className="h-10 px-4 bg-linear-to-r from-amber-500 to-amber-400 hover:from-amber-600 hover:to-amber-500 text-white font-bold rounded-xl flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-amber-500/20"
-          >
-            <Trophy className="h-4 w-4" />
-            Savings Jars
-          </Link>
-        </div>
+
+        {/* Hidden input for Quick Scan Receipt */}
+        <input 
+          ref={quickScanInputRef}
+          type="file" 
+          accept="image/*" 
+          className="hidden" 
+          onChange={handleQuickScanFile} 
+        />
       </div>
-      
-      {/* Mobile only Action buttons */}
-      <div className="sm:hidden grid grid-cols-2 gap-2 w-full">
+
+      {/* ⚡ Liquid Quick-Action Dock (Desktop & Mobile) */}
+      <div className="w-full liquid-glass rounded-3xl p-2 sm:p-2.5 border border-white/60 dark:border-white/15 shadow-[0_12px_36px_rgba(0,0,0,0.15)] flex items-center justify-between gap-2 overflow-x-auto scrollbar-none">
+        {/* 🎙️ Voice Log */}
         <button
           onClick={() => window.dispatchEvent(new CustomEvent('open-voice-assistant'))}
-          className="h-12 bg-linear-to-r from-teal-500 to-emerald-500 text-slate-950 font-bold rounded-xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-lg shadow-teal-500/20"
+          className="flex-1 min-w-32.5 h-12 px-3.5 rounded-2xl bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 font-bold flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-95 border border-teal-400/40 backdrop-blur-2xl shadow-xs cursor-pointer group"
+          title="Speak expense with AI Voice"
         >
-          <Mic className="h-5 w-5" />
-          <span>Voice Log</span>
+          <div className="h-7 w-7 rounded-xl bg-teal-500/20 flex items-center justify-center text-teal-400 group-hover:scale-110 transition-transform">
+            <Mic className="h-4 w-4 animate-pulse" />
+          </div>
+          <span className="text-xs tracking-wide">Voice Log</span>
         </button>
+
+        {/* ⚡ Quick Scan Receipt */}
+        <button
+          onClick={() => quickScanInputRef.current?.click()}
+          className="flex-1 min-w-35 h-12 px-3.5 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-bold flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-95 border border-cyan-400/40 backdrop-blur-2xl shadow-xs cursor-pointer group"
+          title="Instant photo scan of receipt"
+        >
+          <div className="h-7 w-7 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-400 group-hover:scale-110 transition-transform">
+            <Sparkles className="h-4 w-4 text-cyan-300" />
+          </div>
+          <span className="text-xs tracking-wide">Scan Receipt</span>
+        </button>
+
+        {/* 🎯 Jars Ring / Progress */}
         <Link 
           to="/more/goals"
-          className="h-12 bg-linear-to-r from-amber-500 to-amber-400 text-white font-bold rounded-xl flex justify-center items-center gap-2 transition-all active:scale-95 shadow-lg shadow-amber-500/20"
+          className="flex-1 min-w-32.5 h-12 px-3.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-95 border border-amber-400/40 backdrop-blur-2xl shadow-xs cursor-pointer group"
+          title="View Savings Jars"
         >
-          <Trophy className="h-5 w-5" />
-          <span>Savings Jars</span>
+          <div className="h-7 w-7 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-110 transition-transform">
+            <Trophy className="h-4 w-4 text-amber-300" />
+          </div>
+          <span className="text-xs tracking-wide">{jarsCount > 0 ? `${jarsCount} Jars` : 'Savings Jars'}</span>
+        </Link>
+
+        {/* 👥 Splits Pending */}
+        <Link 
+          to="/splits"
+          className="flex-1 min-w-32.5 h-12 px-3.5 rounded-2xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 font-bold flex items-center justify-center gap-2.5 transition-all duration-300 active:scale-95 border border-indigo-400/40 backdrop-blur-2xl shadow-xs cursor-pointer group"
+          title="View Pending Friend Splits"
+        >
+          <div className="h-7 w-7 rounded-xl bg-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 transition-transform">
+            <Users className="h-4 w-4 text-indigo-300" />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs tracking-wide">{pendingSplitsCount > 0 ? `${pendingSplitsCount} Pending` : 'Splits'}</span>
+            {pendingSplitsCount > 0 && (
+              <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" />
+            )}
+          </div>
         </Link>
       </div>
 
@@ -340,8 +414,8 @@ export default function Dashboard() {
           
           if (id === 'command-center') {
             widgetContent = (
-              <div className="w-full h-full relative overflow-hidden bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-teal-950/80 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-teal-500/10 border border-white/10 backdrop-blur-2xl cursor-grab active:cursor-grabbing">
-                <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-500/15 blur-3xl" />
+              <div className="w-full h-full relative overflow-hidden bg-linear-to-br from-white/10 via-slate-900/40 to-teal-950/30 dark:from-white/8 dark:via-slate-900/45 dark:to-teal-950/35 rounded-[2.5rem] p-6 sm:p-8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.5),inset_0_1.5px_1.5px_rgba(255,255,255,0.35)] border border-white/25 dark:border-white/20 backdrop-blur-3xl cursor-grab active:cursor-grabbing glass-glare">
+                <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-500/20 blur-3xl" />
                 <div className="absolute top-6 right-6 z-20 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-2xl backdrop-blur-xl border border-white/10 transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-5 w-5" />
                 </div>
@@ -360,53 +434,53 @@ export default function Dashboard() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
-                      <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Today's Flow</p>
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+                    <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
+                      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Today's Flow</p>
                       <div className="flex items-baseline gap-1 flex-wrap">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate">₹{Math.round(stats.today).toLocaleString('en-IN')}</span>
-                        <span className="text-[10px] font-bold text-emerald-400">{(stats.today / (stats.month || 1) * 100).toFixed(0)}% of month</span>
+                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono">₹{Math.round(stats.today).toLocaleString('en-IN')}</span>
+                        <span className="text-[10px] font-bold text-emerald-400 font-sf-mono">{(stats.today / (stats.month || 1) * 100).toFixed(0)}% of month</span>
                       </div>
                       <div className="h-1.5 w-full bg-white/10 rounded-full mt-2 overflow-hidden">
-                         <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style={{ width: `${Math.min((stats.today / (stats.month || 1) * 100), 100)}%` }} />
+                         <div className="h-full bg-linear-to-r from-emerald-500 to-teal-400 rounded-full shadow-[0_0_8px_#10b981]" style={{ width: `${Math.min((stats.today / (stats.month || 1) * 100), 100)}%` }} />
                       </div>
                     </div>
 
-                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
-                      <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Monthly Spending</p>
+                    <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
+                      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Monthly Spending</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-emerald-400 truncate">₹{Math.round(stats.month).toLocaleString('en-IN')}</span>
+                        <span className="text-xl sm:text-2xl font-black text-emerald-300 truncate font-sf-mono">₹{Math.round(stats.month).toLocaleString('en-IN')}</span>
                       </div>
                       <p className="text-[10px] font-bold text-teal-300/80 italic truncate">Cumulative Month Activity</p>
                     </div>
 
-                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
-                      <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Annual Outflow</p>
+                    <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
+                      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Annual Outflow</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate" title={`₹${stats.year.toLocaleString('en-IN')}`}>
+                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono" title={`₹${stats.year.toLocaleString('en-IN')}`}>
                           ₹{Math.round(stats.year).toLocaleString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-2">
-                         <TrendingUp className="h-3 w-3 text-emerald-500 shrink-0" />
-                         <span className="text-[9px] font-black text-white/40 uppercase truncate">Tracking Year {new Date().getFullYear()}</span>
+                         <TrendingUp className="h-3 w-3 text-emerald-400 shrink-0" />
+                         <span className="text-[9px] font-black text-white/50 uppercase truncate">Tracking Year {new Date().getFullYear()}</span>
                       </div>
                     </div>
 
-                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
-                      <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">All-Time Logs</p>
+                    <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
+                      <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">All-Time Logs</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate">{stats.totalTransactions?.toLocaleString('en-IN') || 0}</span>
+                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono">{stats.totalTransactions?.toLocaleString('en-IN') || 0}</span>
                       </div>
-                      <p className="text-[10px] font-bold text-white/20 italic truncate">Total Expenses Tracked</p>
+                      <p className="text-[10px] font-bold text-white/40 italic truncate">Total Expenses Tracked</p>
                     </div>
                   </div>
                 </div>
 
                 {/* Dynamic Background Blurs */}
-                <div className="absolute top-0 right-0 h-40 w-40 bg-emerald-500/10 blur-[80px] rounded-full -mr-10 -mt-10 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 h-32 w-32 bg-teal-500/5 blur-[60px] rounded-full -ml-10 -mb-10 pointer-events-none" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 bg-emerald-500/5 blur-[100px] rounded-full pointer-events-none" />
+                <div className="absolute top-0 right-0 h-40 w-40 bg-emerald-500/15 blur-[80px] rounded-full -mr-10 -mt-10 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 h-32 w-32 bg-teal-500/10 blur-[60px] rounded-full -ml-10 -mb-10 pointer-events-none" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none" />
               </div>
             );
           } else if (id === 'calendar') {

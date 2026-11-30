@@ -25,7 +25,7 @@ export default function Layout() {
       </div>
 
       <div className="flex flex-col flex-1 min-w-0 relative z-10 px-0 md:pr-5 py-0 md:py-5">
-        <div className="flex flex-col h-full rounded-none md:rounded-[2.5rem] liquid-glass border-0 md:border md:border-white/40 dark:md:border-white/10 overflow-hidden shadow-2xl shadow-black/10 dark:shadow-black/60">
+        <div className="flex flex-col h-full rounded-none md:rounded-[2.5rem] bg-transparent md:liquid-glass border-0 md:border md:border-white/40 dark:md:border-white/15 overflow-hidden shadow-none md:shadow-2xl md:shadow-black/10 dark:md:shadow-black/60">
           <Topbar />
           
           {/* Main content scroll canvas */}

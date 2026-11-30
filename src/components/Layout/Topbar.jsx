@@ -78,7 +78,7 @@ export default function Topbar() {
 
   return (
     <>
-      <header className="h-16 shrink-0 liquid-glass border-b border-white/40 dark:border-white/10 flex items-center justify-between px-4 md:px-8 transition-all duration-300 relative z-20">
+      <header className="h-16 shrink-0 bg-white/50 dark:bg-slate-950/40 backdrop-blur-3xl border-b border-white/40 dark:border-white/15 shadow-[0_4px_30px_rgba(0,0,0,0.2),inset_0_1px_1px_rgba(255,255,255,0.2)] flex items-center justify-between px-4 md:px-8 transition-all duration-300 relative z-20">
         <div className="flex items-center gap-4">
           {/* Logo shown on mobile since there's no sidebar */}
           <Link to="/" className="md:hidden flex items-center overflow-hidden h-8">
@@ -254,24 +254,24 @@ export default function Topbar() {
 
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
-        <div className="fixed inset-0 z-120 flex items-center justify-center bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300 px-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 animate-in zoom-in-95 duration-300 text-center p-8">
-            <div className="h-16 w-16 bg-red-100 dark:bg-red-900/30 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-sm">
-              <LogOut className="h-8 w-8 text-red-600 dark:text-red-400" />
+        <div className="fixed inset-0 z-120 flex items-center justify-center bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-300 px-4">
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] overflow-hidden border border-white/60 dark:border-white/20 animate-in zoom-in-95 duration-300 text-center p-8">
+            <div className="h-16 w-16 bg-red-500/15 border border-red-500/30 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-sm">
+              <LogOut className="h-8 w-8 text-red-500" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Secure Logout</h3>
-            <p className="text-sm text-slate-500 mb-8 font-medium">Are you sure you want to end your session?</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">Secure Logout</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 font-medium">Are you sure you want to end your session?</p>
             
             <div className="flex gap-3">
               <button 
                 onClick={() => setShowLogoutConfirm(false)}
-                className="flex-1 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+                className="flex-1 py-3.5 rounded-2xl liquid-glass-pill font-bold text-slate-700 dark:text-slate-300 border border-white/50 dark:border-white/15 hover:border-white/80 transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button 
                 onClick={signOut}
-                className="flex-1 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-xl shadow-red-500/20 transition-all active:scale-[0.98]"
+                className="flex-1 py-3.5 rounded-2xl bg-red-500/90 hover:bg-red-500 text-white font-bold shadow-xl shadow-red-500/25 border border-red-400/40 transition-all active:scale-[0.98] cursor-pointer"
               >
                 Logout
               </button>
@@ -283,36 +283,36 @@ export default function Topbar() {
       {/* Global Feedback Modal */}
       {showFeedbackModal && (
         <div className="fixed inset-0 z-120 flex items-center justify-center px-4">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowFeedbackModal(false)} />
-          <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] p-6 w-full max-w-md relative z-10 border border-slate-100 dark:border-slate-800 shadow-2xl animate-in fade-in zoom-in-95 duration-300">
+          <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-md" onClick={() => setShowFeedbackModal(false)} />
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl rounded-[2.5rem] p-6 sm:p-8 w-full max-w-md relative z-10 border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] animate-in fade-in zoom-in-95 duration-300">
             <button 
               onClick={() => setShowFeedbackModal(false)}
-              className="absolute top-6 right-6 h-8 w-8 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+              className="absolute top-6 right-6 h-8 w-8 liquid-glass-pill rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
             
             <div className="mb-6">
-              <div className="h-12 w-12 bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 mb-4">
+              <div className="h-12 w-12 bg-indigo-500/15 border border-indigo-500/30 rounded-2xl flex items-center justify-center text-indigo-400 mb-4 shadow-sm">
                 <MessageSquarePlus className="h-6 w-6" />
               </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">Submit Feedback</h3>
+              <h3 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">Submit Feedback</h3>
               <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                 Found a bug? Have a feature request? Let the admin know directly!
               </p>
             </div>
 
             <div className="mb-4">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 block">Which area?</label>
+              <label className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2 block">Which area?</label>
               <div className="flex flex-wrap gap-2">
                 {feedbackCategories.map(cat => (
                   <button
                     key={cat}
                     onClick={() => setFeedbackCategory(cat)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                       feedbackCategory === cat
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/25 border border-indigo-400/40'
+                        : 'liquid-glass-pill text-slate-600 dark:text-slate-300 hover:border-white/60'
                     }`}
                   >
                     {cat}
@@ -325,13 +325,13 @@ export default function Topbar() {
               value={feedbackMessage}
               onChange={(e) => setFeedbackMessage(e.target.value)}
               placeholder="Describe your issue or suggestion in detail..."
-              className="w-full h-32 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all resize-none text-sm"
+              className="w-full h-32 p-4 rounded-2xl bg-white/50 dark:bg-white/5 border border-white/60 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 backdrop-blur-xl transition-all resize-none text-sm"
             />
 
             <button
               onClick={handleFeedbackSubmit}
               disabled={isSubmittingFeedback || !feedbackMessage.trim()}
-              className="mt-6 w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-2xl transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="mt-6 w-full py-3.5 bg-indigo-500/85 hover:bg-indigo-500 text-white font-bold rounded-2xl border border-indigo-400/40 transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmittingFeedback ? (
                 <>

@@ -357,13 +357,16 @@ export default function History() {
     <div className="space-y-6 pb-8 animate-in fade-in duration-500">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Expense History</h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Review, search, and export your records.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-teal-500/20 text-teal-300 border border-teal-400/30">Timeline</span>
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Expense History</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Review, search, and export your records.</p>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full mt-4 sm:mt-0">
           
           <select 
-            className="input-field py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-xl"
+            className="input-field py-2 text-sm bg-white/70 dark:bg-slate-900/40 text-slate-900 dark:text-white border border-white/60 dark:border-white/15 rounded-2xl backdrop-blur-xl shadow-xs cursor-pointer"
             value={filterYear}
             onChange={(e) => setFilterYear(e.target.value)}
           >
@@ -372,7 +375,7 @@ export default function History() {
           </select>
           
           <select 
-            className="input-field py-2 text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-800 rounded-xl"
+            className="input-field py-2 text-sm bg-white/70 dark:bg-slate-900/40 text-slate-900 dark:text-white border border-white/60 dark:border-white/15 rounded-2xl backdrop-blur-xl shadow-xs cursor-pointer"
             value={filterMonth}
             onChange={(e) => setFilterMonth(e.target.value)}
           >
@@ -384,10 +387,10 @@ export default function History() {
             <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder="Search expenses..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="input-field pl-9 w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
+              className="input-field pl-9 w-full bg-white/70 dark:bg-slate-900/40 text-slate-900 dark:text-white border border-white/60 dark:border-white/15 rounded-2xl backdrop-blur-xl"
             />
           </div>
           
@@ -397,14 +400,14 @@ export default function History() {
                 <button
                   onClick={confirmBulkDelete}
                   disabled={selectedIds.size === 0 || isBulkDeleting}
-                  className="btn-primary whitespace-nowrap bg-red-600! hover:bg-red-700! border-transparent! text-white! flex items-center gap-2 w-full sm:w-auto"
+                  className="btn-primary whitespace-nowrap bg-red-600! hover:bg-red-700! border-transparent! text-white! flex items-center gap-2 w-full sm:w-auto rounded-2xl"
                 >
                   {isBulkDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                   Delete ({selectedIds.size})
                 </button>
                 <button
                   onClick={() => { setIsBulkMode(false); setSelectedIds(new Set()); }}
-                  className="btn-primary whitespace-nowrap bg-slate-200! hover:bg-slate-300! dark:bg-slate-800! dark:hover:bg-slate-700! border-transparent! text-slate-800! dark:text-slate-200! w-full sm:w-auto"
+                  className="btn-primary whitespace-nowrap bg-slate-200! hover:bg-slate-300! dark:bg-slate-800! dark:hover:bg-slate-700! border-transparent! text-slate-800! dark:text-slate-200! w-full sm:w-auto rounded-2xl"
                 >
                   Cancel
                 </button>
@@ -413,7 +416,7 @@ export default function History() {
               <button
                 onClick={() => setIsBulkMode(true)}
                 disabled={filteredExpenses.length === 0}
-                className="btn-primary whitespace-nowrap bg-white! dark:bg-slate-900! text-slate-700! dark:text-slate-300! border! border-slate-200! dark:border-slate-700! hover:bg-slate-50! dark:hover:bg-slate-800! flex items-center gap-2 w-full sm:w-auto"
+                className="px-4 py-2 rounded-2xl liquid-glass-pill text-slate-700 dark:text-slate-200 border border-white/50 dark:border-white/15 hover:border-white/80 transition-all font-semibold text-sm flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
               >
                 <List className="h-4 w-4" />
                 Select
@@ -423,7 +426,7 @@ export default function History() {
             <button
               onClick={exportCSV}
               disabled={filteredExpenses.length === 0}
-              className="btn-primary whitespace-nowrap bg-white! dark:bg-slate-900! text-slate-700! dark:text-slate-300! border! border-slate-200! dark:border-slate-700! hover:bg-slate-50! dark:hover:bg-slate-800! flex items-center gap-2 w-full sm:w-auto"
+              className="px-4 py-2 rounded-2xl liquid-glass-pill text-slate-700 dark:text-slate-200 border border-white/50 dark:border-white/15 hover:border-white/80 transition-all font-semibold text-sm flex items-center gap-2 cursor-pointer w-full sm:w-auto justify-center"
             >
               <Download className="h-4 w-4" />
               Export
@@ -454,10 +457,10 @@ export default function History() {
                         <div className="h-2 w-2 rounded-full bg-slate-400 dark:bg-slate-600" />
                       )}
                    </div>
-                   <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-100 dark:border-slate-800 px-4 py-2 rounded-2xl shadow-sm flex items-center gap-4 group cursor-pointer" onClick={() => isBulkMode && toggleSelectAllForDay(dayExpenses)}>
+                   <div className="bg-white/80 dark:bg-slate-900/50 backdrop-blur-3xl border border-white/60 dark:border-white/20 px-4 py-2 rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.3)] flex items-center gap-4 group cursor-pointer" onClick={() => isBulkMode && toggleSelectAllForDay(dayExpenses)}>
                       <span className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-widest">{dayLabel(dateKey)}</span>
-                      <div className="h-4 w-px bg-slate-200 dark:bg-slate-800" />
-                      <span className="text-[10px] font-black text-slate-600 dark:text-slate-400">₹{dayTotal.toLocaleString('en-IN')}</span>
+                      <div className="h-4 w-px bg-slate-200 dark:bg-white/15" />
+                      <span className="text-[10px] font-black text-teal-600 dark:text-teal-300 font-sf-mono">₹{dayTotal.toLocaleString('en-IN')}</span>
                    </div>
                 </div>
 
@@ -487,14 +490,14 @@ export default function History() {
                       )}
                       
                       {/* Connector Line/Dot */}
-                      {!isBulkMode && <div className="absolute left-[-1.65rem] top-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-[#030712] transition-all z-10 shadow-sm" />}
+                      {!isBulkMode && <div className="absolute left-[-1.65rem] top-1/2 -translate-y-1/2 h-3 w-3 rounded-full border-2 border-white/60 dark:border-white/20 bg-teal-500/80 transition-all z-10 shadow-[0_0_8px_rgba(20,184,166,0.6)]" />}
 
-                      {/* Apple Wallet Style Card */}
-                      <div className={`flex-1 bg-white dark:bg-[#080d1a] border ${isBulkMode && selectedIds.has(expense.id) ? 'border-teal-500 dark:border-teal-500 ring-1 ring-teal-500 shadow-md' : 'border-slate-100 dark:border-slate-800/80'} rounded-3xl p-4 hover:border-slate-300 dark:hover:border-slate-600 hover:shadow-lg dark:hover:shadow-[0_0_25px_rgba(255,255,255,0.03)] transition-all duration-300 hover:-translate-y-0.5`}>
+                      {/* Apple Wallet Style Liquid Glass Card */}
+                      <div className={`flex-1 glass-glare bg-white/70 dark:bg-slate-900/40 backdrop-blur-3xl border ${isBulkMode && selectedIds.has(expense.id) ? 'border-teal-400 dark:border-teal-400 ring-1 ring-teal-400 shadow-md' : 'border-white/60 dark:border-white/15'} rounded-3xl p-4.5 hover:border-white/90 dark:hover:border-white/30 shadow-[0_8px_32px_rgba(0,0,0,0.18),inset_0_1px_1.5px_rgba(255,255,255,0.25)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all duration-300 hover:-translate-y-0.5`}>
                         <div className="flex items-center justify-between gap-4">
                           <div className="flex items-center gap-4 min-w-0">
                             {/* Glowing Category Icon */}
-                            <div className={`h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center text-xl text-white ${categoryData.color} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+                            <div className={`h-12 w-12 shrink-0 rounded-2xl flex items-center justify-center text-xl text-white ${categoryData.color} transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 shadow-md`}>
                               {expense.image_url ? <ImageIcon className="h-5 w-5 text-white" /> : categoryData.icon}
                             </div>
                             
@@ -509,7 +512,7 @@ export default function History() {
                           </div>
                           
                           <div className="flex flex-col items-end gap-1">
-                            <span className="text-[17px] font-black text-slate-900 dark:text-white tracking-tighter">₹{Number(expense.amount).toLocaleString('en-IN')}</span>
+                            <span className="text-[17px] font-black text-slate-900 dark:text-white tracking-tighter tabular-nums font-sf-mono">₹{Number(expense.amount).toLocaleString('en-IN')}</span>
                             {!isBulkMode && (
                               <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                  <button
@@ -548,20 +551,20 @@ export default function History() {
 
       {/* Modal for viewing / editing details */}
       {selectedExpense && createPortal(
-        <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center sm:p-6 pb-0 bg-slate-900/50 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+        <div className="fixed inset-0 z-60 flex items-end sm:items-center justify-center sm:p-6 pb-0 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200" style={{ position: 'fixed' }}>
           <div 
-            className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm cursor-pointer transition-opacity duration-300"
+            className="absolute inset-0 bg-slate-950/40 backdrop-blur-md cursor-pointer transition-opacity duration-300"
             onClick={() => {
               if(!isEditing) setSelectedExpense(null);
             }}
           />
           <div 
-            className="relative w-full sm:w-lg bg-white dark:bg-slate-900 sm:rounded-3xl rounded-t-4xl shadow-2xl flex flex-col transform transition-all duration-300 translate-y-0 pb-safe sm:pb-0 max-h-[90vh] sm:max-h-[85vh]"
+            className="relative w-full sm:w-lg bg-white/90 dark:bg-slate-950/80 backdrop-blur-3xl sm:rounded-[2.5rem] rounded-t-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_25px_70px_rgba(0,0,0,0.6),inset_0_1.5px_2px_rgba(255,255,255,0.4)] flex flex-col transform transition-all duration-300 translate-y-0 pb-safe sm:pb-0 max-h-[90vh] sm:max-h-[85vh] overflow-hidden"
             onClick={e => e.stopPropagation()}
           >
-            <div className="absolute left-1/2 top-4 -translate-x-1/2 w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full sm:hidden" />
+            <div className="absolute left-1/2 top-4 -translate-x-1/2 w-12 h-1.5 bg-slate-300/80 dark:bg-white/20 rounded-full sm:hidden" />
             
-            <div className="flex items-center justify-between p-5 pt-8 sm:pt-6 pb-4 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-10 rounded-t-4xl">
+            <div className="flex items-center justify-between p-5 pt-8 sm:pt-6 pb-4 border-b border-black/5 dark:border-white/10 bg-white/50 dark:bg-slate-950/40 backdrop-blur-2xl sticky top-0 z-10">
               <div className="flex items-center gap-2">
                 {isEditing && (
                   <button
@@ -766,18 +769,18 @@ export default function History() {
               )}
             </div>
 
-            <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <div className="px-5 py-3.5 border-t border-black/5 dark:border-white/10 bg-white/50 dark:bg-slate-950/40 backdrop-blur-2xl">
               {isEditing ? (
                 <div className="flex gap-2.5">
                   <button
-                    className="flex-1 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+                    className="flex-1 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 liquid-glass-pill rounded-2xl hover:border-white/80 transition-all cursor-pointer"
                     onClick={() => setIsEditing(false)}
                     disabled={isSaving}
                   >
                     Cancel
                   </button>
                   <button
-                    className="flex-1 py-2.5 text-sm font-medium text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                    className="flex-1 py-2.5 text-sm font-semibold text-white bg-teal-500/80 hover:bg-teal-500 rounded-2xl border border-teal-400/40 shadow-lg shadow-teal-500/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                     onClick={handleEditSave}
                     disabled={isSaving}
                   >
@@ -788,14 +791,14 @@ export default function History() {
               ) : (
                 <div className="flex gap-2.5">
                   <button
-                    className="flex-1 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-300 liquid-glass-pill rounded-2xl hover:border-white/80 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     onClick={openEditMode}
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
+                    <Edit3 className="h-3.5 w-3.5 text-teal-400" />
                     Edit
                   </button>
                   <button
-                    className="flex-1 py-2.5 text-sm font-medium text-white bg-red-500 rounded-xl hover:bg-red-600 transition-colors shadow-sm disabled:opacity-50 flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 text-sm font-semibold text-white bg-red-500/80 hover:bg-red-500 rounded-2xl border border-red-400/30 shadow-lg shadow-red-500/20 transition-all disabled:opacity-50 flex items-center justify-center gap-1.5 cursor-pointer"
                     onClick={(e) => handleDelete(selectedExpense.id, e)}
                     disabled={isDeleting}
                   >
@@ -810,28 +813,28 @@ export default function History() {
         document.body
       )}
 
-      {/* Delete Confirmation Modal */}
+      {/* Delete Confirmation visionOS Glass Sheet Modal */}
       {expenseToDelete && createPortal(
-        <div className="fixed inset-0 z-120 flex items-center justify-center bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-300 px-4" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 animate-in zoom-in-95 duration-300 text-center p-8">
-            <div className="h-16 w-16 bg-red-100 dark:bg-red-900/30 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-sm">
-              <Trash2 className="h-8 w-8 text-red-600 dark:text-red-400" />
+        <div className="fixed inset-0 z-120 flex items-center justify-center bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-300 px-4" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] overflow-hidden border border-white/60 dark:border-white/20 animate-in zoom-in-95 duration-300 text-center p-8">
+            <div className="h-16 w-16 bg-red-500/15 border border-red-500/30 rounded-3xl mx-auto flex items-center justify-center mb-6 shadow-sm">
+              <Trash2 className="h-8 w-8 text-red-500" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Delete Expense</h3>
-            <p className="text-sm text-slate-500 mb-8 font-medium">Are you sure you want to permanently delete this expense? This action cannot be undone.</p>
+            <h3 className="text-xl font-black text-slate-900 dark:text-white mb-2">Delete Expense</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-8 font-medium">Are you sure you want to permanently delete this expense? This action cannot be undone.</p>
             
             <div className="flex gap-3">
               <button 
                 onClick={() => setExpenseToDelete(null)}
                 disabled={isDeleting}
-                className="flex-1 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors disabled:opacity-50"
+                className="flex-1 py-3.5 rounded-2xl liquid-glass-pill font-bold text-slate-700 dark:text-slate-300 border border-white/50 dark:border-white/15 hover:border-white/80 transition-all cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
               <button 
                 onClick={confirmDelete}
                 disabled={isDeleting}
-                className="flex-1 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-bold shadow-xl shadow-red-500/20 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 py-3.5 rounded-2xl bg-red-500/90 hover:bg-red-500 text-white font-bold shadow-xl shadow-red-500/25 border border-red-400/40 transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isDeleting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Delete'}
               </button>

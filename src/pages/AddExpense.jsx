@@ -1035,19 +1035,22 @@ export default function AddExpense() {
     <div className="max-w-2xl mx-auto space-y-8 animate-in fade-in duration-500 pb-20">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 tracking-tight">Add New Expense</h2>
-          <p className="text-slate-500 text-sm mt-1">Upload a payment screenshot and let AI auto-fill the details.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-teal-500/20 text-teal-300 border border-teal-400/30">Expense Studio</span>
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Add New Expense</h2>
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Upload a payment screenshot and let AI auto-fill the details.</p>
         </div>
         <button
           onClick={() => setShowBulkModal(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition-colors shadow-sm"
+          className="flex items-center gap-2 px-4 py-2.5 liquid-glass-pill text-slate-800 dark:text-slate-200 rounded-2xl text-sm font-bold transition-all shadow-xs hover:scale-105 active:scale-95 cursor-pointer"
         >
-          <FileSpreadsheet className="h-4 w-4" />
-          Bulk Upload
+          <FileSpreadsheet className="h-4 w-4 text-teal-500" />
+          <span>Bulk Upload</span>
         </button>
       </div>
 
-      <div className="card pt-1 shadow-sm">
+      <div className="card pt-1 shadow-2xl glass-glare">
         <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
 
           {error && (
@@ -1098,23 +1101,23 @@ export default function AddExpense() {
 
           {/* Receipt Image Section */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-semibold text-slate-700 dark:text-slate-300">
               Receipt / Payment Screenshot
-              <span className="ml-2 text-xs font-normal text-teal-600 bg-teal-50 px-2 py-0.5 rounded-full">AI auto-fill ✨</span>
+              <span className="ml-2 text-xs font-semibold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800/40 px-2 py-0.5 rounded-full">AI auto-fill ✨</span>
             </label>
 
             {formData.image ? (
               <div className="space-y-3">
-                <div className="relative mt-2 rounded-xl border border-slate-200 bg-slate-100 overflow-hidden flex justify-center items-center">
+                <div className="relative mt-2 rounded-2xl border border-white/60 dark:border-white/15 bg-slate-100/80 dark:bg-slate-900/40 overflow-hidden flex justify-center items-center backdrop-blur-xl">
                   <img
                     src={imagePreview}
                     alt="Receipt Preview"
-                    className="w-full h-auto max-h-75 object-contain rounded-xl"
+                    className="w-full h-auto max-h-75 object-contain rounded-2xl"
                   />
                   <button
                     type="button"
                     onClick={handleRemoveImage}
-                    className="absolute top-2 right-2 p-2 bg-white/90 hover:bg-white text-slate-700 rounded-lg shadow-sm transition-all z-10"
+                    className="absolute top-2 right-2 p-2 bg-white/90 hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl shadow-xs transition-all z-10 cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1125,7 +1128,7 @@ export default function AddExpense() {
                   type="button"
                   onClick={handleScanImage}
                   disabled={scanning}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-teal-300 bg-teal-50 px-4 py-3 text-sm font-semibold text-teal-700 hover:bg-teal-100 hover:border-teal-400 transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-teal-400/50 bg-teal-500/15 dark:bg-teal-500/20 px-4 py-3 text-sm font-bold text-teal-700 dark:text-teal-300 hover:bg-teal-500/25 transition-all disabled:opacity-60 disabled:cursor-not-allowed backdrop-blur-xl shadow-xs cursor-pointer"
                 >
                   {scanning ? (
                     <>
@@ -1134,7 +1137,7 @@ export default function AddExpense() {
                     </>
                   ) : (
                     <>
-                      <Sparkles className="h-4 w-4" />
+                      <Sparkles className="h-4 w-4 text-teal-500" />
                       Scan with AI — Auto-fill Amount & Transaction ID
                     </>
                   )}
@@ -1153,13 +1156,13 @@ export default function AddExpense() {
                 )}
               </div>
             ) : (
-              <div className="mt-2 flex justify-center rounded-xl border border-dashed border-slate-300 px-6 py-8 hover:bg-slate-50 transition-colors">
+              <div className="mt-2 flex justify-center rounded-2xl border-2 border-dashed border-white/60 dark:border-white/15 bg-white/40 dark:bg-white/4 backdrop-blur-xl px-6 py-8 hover:bg-white/60 dark:hover:bg-white/8 transition-colors cursor-pointer">
                 <div className="text-center group">
-                  <UploadCloud className="mx-auto h-10 w-10 text-slate-400 group-hover:text-teal-500 transition-colors" />
-                  <div className="mt-4 flex text-sm leading-6 text-slate-600 justify-center">
+                  <UploadCloud className="mx-auto h-10 w-10 text-slate-400 dark:text-slate-500 group-hover:text-teal-500 transition-colors" />
+                  <div className="mt-4 flex text-sm leading-6 text-slate-600 dark:text-slate-300 justify-center">
                     <label
                       htmlFor="image-upload"
-                      className="relative cursor-pointer rounded-md font-semibold text-teal-600 focus-within:outline-none focus-within:ring-2 focus-within:ring-teal-600 focus-within:ring-offset-2 hover:text-teal-500"
+                      className="relative cursor-pointer rounded-md font-semibold text-teal-600 dark:text-teal-400 focus-within:outline-none hover:underline"
                     >
                       <span>Upload a file</span>
                       <input
@@ -1173,7 +1176,7 @@ export default function AddExpense() {
                     </label>
                     <p className="pl-1">or drag and drop</p>
                   </div>
-                  <p className="text-xs leading-5 text-slate-500 mt-1">PNG, JPG up to 10MB</p>
+                  <p className="text-xs leading-5 text-slate-500 dark:text-slate-400 mt-1">PNG, JPG up to 10MB</p>
                 </div>
               </div>
             )}
@@ -1181,7 +1184,7 @@ export default function AddExpense() {
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="space-y-2 sm:col-span-2">
-              <label htmlFor="name" className="text-sm font-medium text-slate-700">Expense Name / Merchant Name / Receiver Name</label>
+              <label htmlFor="name" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Expense Name / Merchant Name / Receiver Name</label>
               <input
                 id="name"
                 name="name"
@@ -1195,7 +1198,7 @@ export default function AddExpense() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="amount" className="text-sm font-medium text-slate-700">
+              <label htmlFor="amount" className="text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Amount (₹)
               </label>
               <input
@@ -1206,7 +1209,7 @@ export default function AddExpense() {
                 min="0"
                 required
                 placeholder="0.00"
-                className="input-field"
+                className="input-field font-sf-mono text-base font-bold"
                 value={formData.amount}
                 onChange={handleChange}
               />

@@ -29,7 +29,7 @@ export default function Sidebar({ isOpen, onClose }) {
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="h-16 flex items-center justify-between px-6 border-b border-black/[0.05] dark:border-white/[0.06] overflow-hidden">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-black/5 dark:border-white/6 overflow-hidden">
           <div className="flex items-center shrink-0">
             <img src="/website_logo.png" alt="Expense Monitor" className="h-24 w-auto object-contain -ml-4" />
           </div>
@@ -57,7 +57,7 @@ export default function Sidebar({ isOpen, onClose }) {
                 {isActive && (
                   <motion.div
                     layoutId="liquid-pill"
-                    className="absolute inset-0 bg-white/80 dark:bg-white/[0.08] backdrop-blur-xl border border-white/60 dark:border-white/15 rounded-2xl z-0 shadow-[0_4px_20px_rgba(20,184,166,0.15)] dark:shadow-[0_4px_25px_rgba(0,0,0,0.5)]"
+                    className="absolute inset-0 bg-white/80 dark:bg-white/8 backdrop-blur-xl border border-white/60 dark:border-white/15 rounded-2xl z-0 shadow-[0_4px_20px_rgba(20,184,166,0.15)] dark:shadow-[0_4px_25px_rgba(0,0,0,0.5)]"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
