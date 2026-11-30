@@ -20,11 +20,11 @@ export default function BottomNav() {
   return (
     <>
     <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 md:hidden w-[90%] max-w-sm">
-      <div className="relative h-16 rounded-4xl bg-slate-900/90 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.3)] overflow-hidden">
+      <div className="relative h-16 rounded-[2rem] liquid-glass border border-white/50 dark:border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.25)] overflow-hidden">
         
         {/* Simple Professional Indicator */}
         <div 
-          className="absolute top-1/2 -translate-y-1/2 h-10 transition-all duration-500 ease-out bg-white/10 rounded-2xl border border-white/5"
+          className="absolute top-1/2 -translate-y-1/2 h-11 transition-all duration-500 ease-out bg-white/70 dark:bg-white/15 rounded-2xl border border-white/60 dark:border-white/20 shadow-sm"
           style={{
             width: `${100 / navItems.length}%`,
             left: `${(activeIndex === -1 ? 0 : activeIndex) * (100 / navItems.length)}%`,

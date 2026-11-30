@@ -340,46 +340,47 @@ export default function Dashboard() {
           
           if (id === 'command-center') {
             widgetContent = (
-              <div className="w-full h-full relative overflow-hidden bg-linear-to-br from-slate-900 via-slate-900 to-teal-900 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-teal-500/20 border border-white/5 cursor-grab active:cursor-grabbing">
-                <div className="absolute top-6 right-6 z-20 text-white/40 hover:text-white bg-black/20 p-2 rounded-xl backdrop-blur-md transition-colors" title="Drag to rearrange">
+              <div className="w-full h-full relative overflow-hidden bg-gradient-to-br from-slate-900/90 via-slate-900/80 to-teal-950/80 rounded-[2.5rem] p-8 text-white shadow-2xl shadow-teal-500/10 border border-white/10 backdrop-blur-2xl cursor-grab active:cursor-grabbing">
+                <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-500/15 blur-3xl" />
+                <div className="absolute top-6 right-6 z-20 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-2xl backdrop-blur-xl border border-white/10 transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-5 w-5" />
                 </div>
                 <div className="relative z-10 space-y-8">
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="h-1.5 w-6 bg-emerald-500 rounded-full animate-pulse" />
+                        <div className="h-1.5 w-6 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_8px_#10b981]" />
                         <p className="text-emerald-400 text-[10px] font-black uppercase tracking-[0.3em]">Financial Intelligence</p>
                       </div>
                       <h2 className="text-4xl font-black tracking-tighter">Command Center</h2>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-xl border border-white/10 px-4 py-2 rounded-2xl flex items-center gap-3">
+                    <div className="liquid-glass-pill px-4 py-2 rounded-2xl flex items-center gap-3">
                       <div className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_10px_#10b981]" />
-                      <p className="text-[10px] font-black uppercase tracking-widest text-emerald-50">Live Analytics</p>
+                      <p className="text-[10px] font-black uppercase tracking-widest text-emerald-300">Live Analytics</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
                       <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Today's Flow</p>
                       <div className="flex items-baseline gap-1 flex-wrap">
                         <span className="text-xl sm:text-2xl font-black text-white truncate">₹{Math.round(stats.today).toLocaleString('en-IN')}</span>
                         <span className="text-[10px] font-bold text-emerald-400">{(stats.today / (stats.month || 1) * 100).toFixed(0)}% of month</span>
                       </div>
-                      <div className="h-1 w-full bg-white/10 rounded-full mt-2 overflow-hidden">
-                         <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.min((stats.today / (stats.month || 1) * 100), 100)}%` }} />
+                      <div className="h-1.5 w-full bg-white/10 rounded-full mt-2 overflow-hidden">
+                         <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full" style={{ width: `${Math.min((stats.today / (stats.month || 1) * 100), 100)}%` }} />
                       </div>
                     </div>
 
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
                       <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Monthly Spending</p>
                       <div className="flex items-baseline gap-1">
                         <span className="text-xl sm:text-2xl font-black text-emerald-400 truncate">₹{Math.round(stats.month).toLocaleString('en-IN')}</span>
                       </div>
-                      <p className="text-[10px] font-bold text-white/20 italic truncate">Cumulative Month Activity</p>
+                      <p className="text-[10px] font-bold text-teal-300/80 italic truncate">Cumulative Month Activity</p>
                     </div>
 
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
                       <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">Annual Outflow</p>
                       <div className="flex items-baseline gap-1">
                         <span className="text-xl sm:text-2xl font-black text-white truncate" title={`₹${stats.year.toLocaleString('en-IN')}`}>
@@ -392,7 +393,7 @@ export default function Dashboard() {
                       </div>
                     </div>
 
-                    <div className="space-y-1 min-w-0">
+                    <div className="space-y-1 min-w-0 p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06] backdrop-blur-md">
                       <p className="text-[10px] font-black text-white/40 uppercase tracking-widest truncate">All-Time Logs</p>
                       <div className="flex items-baseline gap-1">
                         <span className="text-xl sm:text-2xl font-black text-white truncate">{stats.totalTransactions?.toLocaleString('en-IN') || 0}</span>
