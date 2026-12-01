@@ -299,19 +299,22 @@ export default function Goals() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Link to="/more" className="p-2 -ml-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <ArrowLeft className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+          <Link to="/more" className="p-2.5 liquid-glass-pill rounded-full transition-transform hover:scale-105">
+            <ArrowLeft className="h-5 w-5 text-slate-600 dark:text-slate-300" />
           </Link>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-400/30">Goal Targets</span>
+            </div>
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               Savings Jars <Trophy className="h-6 w-6 text-amber-500" />
             </h2>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Visualize and track your financial goals.</p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Visualize and track your financial goals.</p>
           </div>
         </div>
         <button 
           onClick={() => setShowAddGoal(true)}
-          className="h-10 px-4 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-teal-500/20"
+          className="h-10 px-4 bg-teal-500/85 hover:bg-teal-500 text-white font-bold rounded-2xl border border-teal-400/40 flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-teal-500/25 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
           <span className="hidden sm:inline">New Goal</span>
@@ -327,13 +330,13 @@ export default function Goals() {
           </div>
         </div>
       ) : goals.length === 0 ? (
-        <div className="text-center py-20 bg-slate-50 dark:bg-slate-800/50 rounded-4xl border-2 border-dashed border-slate-200 dark:border-slate-700">
+        <div className="card glass-glare text-center py-20 rounded-4xl border-2 border-dashed border-white/50 dark:border-white/15">
           <Target className="h-12 w-12 text-slate-400 mx-auto mb-4" />
           <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">No active goals</h3>
           <p className="text-slate-500 dark:text-slate-400 text-sm mb-6 max-w-xs mx-auto">Set a goal like a new laptop, a trip, or an emergency fund to start tracking!</p>
           <button 
             onClick={() => setShowAddGoal(true)}
-            className="px-6 py-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold rounded-xl transition-transform active:scale-95"
+            className="px-6 py-2.5 liquid-glass-pill text-slate-900 dark:text-white font-bold rounded-2xl transition-transform active:scale-95 cursor-pointer"
           >
             Create Your First Goal
           </button>
@@ -353,7 +356,7 @@ export default function Goals() {
                     setShowContribute(true);
                   }
                 }}
-                className={`relative group bg-white dark:bg-[#080d1a] border border-slate-100 dark:border-slate-800/80 rounded-4xl p-6 flex flex-col items-center justify-between gap-6 transition-all duration-300 ${!isDone ? 'cursor-pointer hover:-translate-y-1 hover:shadow-xl dark:hover:shadow-[0_0_30px_rgba(255,255,255,0.02)] hover:border-slate-300 dark:hover:border-slate-600' : 'opacity-90'}`}
+                className={`relative group card glass-glare rounded-4xl p-6 flex flex-col items-center justify-between gap-6 transition-all duration-300 ${!isDone ? 'cursor-pointer hover:-translate-y-1 hover:shadow-xl' : 'opacity-90'}`}
               >
                 
                 {/* Actions */}
@@ -488,13 +491,13 @@ export default function Goals() {
 
       {/* Add Goal Modal */}
       {showAddGoal && createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl p-6 relative">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] p-6 sm:p-7 relative">
             <button 
               onClick={() => setShowAddGoal(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-5 right-5 p-2 liquid-glass-pill text-slate-400 rounded-full transition-all cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
               <Target className="h-6 w-6 text-teal-500" /> New Goal
@@ -563,13 +566,13 @@ export default function Goals() {
 
       {/* Edit Goal Modal */}
       {showEditGoal && createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl p-6 relative">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] p-6 sm:p-7 relative">
             <button 
               onClick={() => setShowEditGoal(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-5 right-5 p-2 liquid-glass-pill text-slate-400 rounded-full transition-all cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
               <Pencil className="h-6 w-6 text-teal-500" /> Edit Goal
@@ -638,13 +641,13 @@ export default function Goals() {
 
       {/* Manage Funds Modal */}
       {showContribute && selectedGoal && createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl p-6 relative overflow-hidden">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] p-6 sm:p-7 relative overflow-hidden">
             <button 
               onClick={() => setShowContribute(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors z-10"
+              className="absolute top-5 right-5 p-2 liquid-glass-pill text-slate-400 rounded-full transition-all z-10 cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 text-center mt-2">
               Manage Funds
@@ -698,13 +701,13 @@ export default function Goals() {
 
       {/* Transaction History Modal */}
       {showHistory && selectedGoal && createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl shadow-2xl p-6 relative max-h-[80vh] flex flex-col">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] p-6 sm:p-7 relative max-h-[80vh] flex flex-col">
             <button 
               onClick={() => setShowHistory(false)}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+              className="absolute top-5 right-5 p-2 liquid-glass-pill text-slate-400 rounded-full transition-all cursor-pointer"
             >
-              <X className="h-5 w-5" />
+              <X className="h-4 w-4" />
             </button>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
               <History className="h-6 w-6 text-blue-500" /> History

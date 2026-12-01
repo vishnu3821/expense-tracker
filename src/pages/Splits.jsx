@@ -154,9 +154,9 @@ function NotifyModal({ split, session, user, ownerName, onClose, onNotified, onW
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl"
       onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-md bg-slate-900 border border-white/10 rounded-3xl p-6 shadow-2xl animate-in slide-in-from-bottom-4 duration-300">
+      <div className="w-full max-w-md bg-slate-950/85 backdrop-blur-3xl border border-white/20 rounded-[2.5rem] p-6 sm:p-7 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.35)] animate-in slide-in-from-bottom-4 duration-300">
         {done ? (
           <div className="text-center py-6">
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center mx-auto mb-4">
@@ -565,11 +565,14 @@ export default function Splits() {
       {/* ── Header ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
+          <div className="flex items-center gap-2 mb-1">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30">Split Ledger</span>
+          </div>
+          <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
             <HandCoins className="h-7 w-7 text-emerald-500" />
             Friends &amp; Splits
           </h2>
-          <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+          <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">
             Track, notify, and settle shared expenses in real-time.
           </p>
         </div>
@@ -577,15 +580,15 @@ export default function Splits() {
         {/* Notification Bell */}
         <button
           onClick={() => { setShowNotifPanel(p => !p); if (!showNotifPanel) markNotifsRead(); }}
-          className="relative p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+          className="relative p-3 rounded-2xl liquid-glass-pill hover:scale-105 transition-all cursor-pointer"
         >
           {unreadCount > 0 ? (
             <BellDot className="h-5 w-5 text-orange-500" />
           ) : (
-            <Bell className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+            <Bell className="h-5 w-5 text-slate-500 dark:text-slate-300" />
           )}
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-orange-500 text-white text-[10px] font-black flex items-center justify-center">
+            <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-orange-500 text-white text-[10px] font-black flex items-center justify-center shadow-md">
               {unreadCount}
             </span>
           )}
@@ -594,8 +597,8 @@ export default function Splits() {
 
       {/* ── Notification Panel ── */}
       {showNotifPanel && (
-        <div className="card p-0 overflow-hidden border border-orange-500/20 animate-in slide-in-from-top-2 duration-200">
-          <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div className="card glass-glare p-0 overflow-hidden border border-orange-500/25 animate-in slide-in-from-top-2 duration-200">
+          <div className="p-4 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
             <h3 className="font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Zap className="h-4 w-4 text-orange-500" />
               Incoming Split Requests
@@ -607,10 +610,10 @@ export default function Splits() {
               No incoming split requests yet.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-72 overflow-y-auto">
+            <div className="divide-y divide-black/5 dark:divide-white/8 max-h-72 overflow-y-auto">
               {notifications.map(notif => (
-                <div key={notif.id} className={`p-4 flex items-center gap-3 transition-colors ${notif.status === 'unread' ? 'bg-orange-50 dark:bg-orange-900/10' : ''}`}>
-                  <div className="w-10 h-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-xl shrink-0">
+                <div key={notif.id} className={`p-4 flex items-center gap-3 transition-colors ${notif.status === 'unread' ? 'bg-orange-500/10' : ''}`}>
+                  <div className="w-10 h-10 rounded-2xl bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-xl shrink-0">
                     🤝
                   </div>
                   <div className="flex-1 min-w-0">
@@ -624,7 +627,7 @@ export default function Splits() {
                   {notif.status !== 'settled' && (
                     <button
                       onClick={() => handleSettleFromNotif(notif)}
-                      className="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-200 dark:hover:bg-emerald-900/50 transition-colors"
+                      className="shrink-0 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
                     >
                       Settle
                     </button>
@@ -642,19 +645,16 @@ export default function Splits() {
       )}
 
       {/* ── Total Owed Banner ── */}
-      <div className="rounded-3xl p-6 bg-linear-to-br from-emerald-500 to-teal-600 text-white shadow-xl shadow-emerald-500/20 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-white translate-x-16 -translate-y-16" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full bg-white -translate-x-10 translate-y-10" />
-        </div>
+      <div className="glass-glare rounded-[2.25rem] p-6 sm:p-7 bg-linear-to-br from-emerald-500/25 via-teal-600/20 to-slate-900/50 backdrop-blur-3xl text-slate-900 dark:text-white border border-white/60 dark:border-white/20 shadow-[0_20px_50px_rgba(16,185,129,0.2),inset_0_1.5px_1.5px_rgba(255,255,255,0.4)] relative overflow-hidden">
+        <div className="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-emerald-400/20 blur-2xl" />
         <div className="relative">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-emerald-50 text-xs font-bold uppercase tracking-widest mb-1">Total to get back</p>
-              <h3 className="text-5xl font-black">₹{totalOwed.toLocaleString('en-IN')}</h3>
-              <p className="text-emerald-100 text-sm mt-2">{pendingSplits.length} pending split{pendingSplits.length !== 1 ? 's' : ''}</p>
+              <p className="text-emerald-700 dark:text-emerald-300 text-xs font-black uppercase tracking-widest mb-1">Total to get back</p>
+              <h3 className="text-5xl font-black font-sf-mono">₹{totalOwed.toLocaleString('en-IN')}</h3>
+              <p className="text-slate-600 dark:text-emerald-100/80 text-sm mt-2">{pendingSplits.length} pending split{pendingSplits.length !== 1 ? 's' : ''}</p>
             </div>
-            <Users className="h-16 w-16 text-white/20" />
+            <Users className="h-16 w-16 text-emerald-500/30 dark:text-white/20" />
           </div>
         </div>
       </div>
@@ -667,7 +667,7 @@ export default function Splits() {
         </h3>
 
         {pendingSplits.length === 0 ? (
-          <div className="card p-10 text-center">
+          <div className="card glass-glare p-10 text-center">
             <p className="text-3xl mb-3">🎉</p>
             <p className="font-bold text-slate-700 dark:text-slate-300">All settled up!</p>
             <p className="text-slate-400 text-sm mt-1">Nobody owes you anything right now.</p>
@@ -675,10 +675,10 @@ export default function Splits() {
         ) : (
           pendingSplits.map(split => (
             <div key={split.id}
-              className="card p-5 border-l-4 border-l-orange-500 hover:shadow-md transition-all duration-200">
+              className="card glass-glare p-5 border-l-4 border-l-orange-500 hover:shadow-lg transition-all duration-200">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div className="flex items-center gap-4">
-                  <div className="h-12 w-12 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-black text-lg shrink-0">
+                  <div className="h-12 w-12 rounded-2xl bg-orange-500/15 border border-orange-400/30 flex items-center justify-center text-orange-600 dark:text-orange-400 font-black text-lg shrink-0">
                     {split.friend_name.charAt(0).toUpperCase()}
                   </div>
                   <div>
@@ -700,7 +700,7 @@ export default function Splits() {
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-black text-orange-600 dark:text-orange-400">
+                  <span className="text-2xl font-black font-sf-mono text-orange-600 dark:text-orange-400">
                     ₹{Number(split.amount).toLocaleString('en-IN')}
                   </span>
 
@@ -708,7 +708,7 @@ export default function Splits() {
                   <button
                     onClick={() => handleShareWhatsApp(split)}
                     title="Share to WhatsApp with 1-tap UPI payment link"
-                    className="p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
+                    className="p-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 border border-emerald-400/30 transition-all active:scale-95 flex items-center justify-center cursor-pointer"
                   >
                     <MessageCircle className="h-4 w-4" />
                   </button>
@@ -717,7 +717,7 @@ export default function Splits() {
                   <button
                     onClick={() => setNotifyModal(split)}
                     title="Send reminder email"
-                    className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 text-slate-500 hover:text-orange-600 dark:hover:text-orange-400 transition-all cursor-pointer"
+                    className="p-2.5 rounded-2xl liquid-glass-pill text-slate-600 dark:text-slate-300 hover:text-orange-500 transition-all cursor-pointer"
                   >
                     <Send className="h-4 w-4" />
                   </button>
@@ -726,7 +726,7 @@ export default function Splits() {
                   <button
                     onClick={() => handleSettle(split)}
                     disabled={settlingId === split.id}
-                    className="px-4 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl font-bold text-sm hover:bg-slate-700 dark:hover:bg-slate-100 transition-colors flex items-center gap-2 disabled:opacity-50 shrink-0"
+                    className="px-4 py-2.5 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-700 dark:text-emerald-200 border border-emerald-400/40 backdrop-blur-xl rounded-2xl font-bold text-sm transition-all flex items-center gap-2 disabled:opacity-50 shrink-0 cursor-pointer shadow-xs"
                   >
                     {settlingId === split.id
                       ? <Loader2 className="h-4 w-4 animate-spin" />
@@ -745,7 +745,7 @@ export default function Splits() {
         <div className="space-y-3">
           <button
             onClick={() => setShowSettled(p => !p)}
-            className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+            className="flex items-center gap-2 text-sm font-bold text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             {showSettled ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             Settled History ({settledSplits.length})
@@ -755,10 +755,10 @@ export default function Splits() {
             <div className="space-y-2 animate-in fade-in duration-200">
               {settledSplits.map(split => (
                 <div key={split.id}
-                  className="card p-4 flex items-center justify-between bg-slate-50 dark:bg-slate-800/40 opacity-70 hover:opacity-100 transition-opacity">
+                  className="card p-4 flex items-center justify-between opacity-75 hover:opacity-100 transition-opacity">
                   <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                      <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    <div className="h-8 w-8 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center">
+                      <CheckCircle className="h-4 w-4 text-emerald-500" />
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
@@ -769,7 +769,7 @@ export default function Splits() {
                       </p>
                     </div>
                   </div>
-                  <span className="font-bold text-slate-400 text-sm">
+                  <span className="font-bold font-sf-mono text-slate-400 text-sm">
                     ₹{Number(split.amount).toLocaleString('en-IN')}
                   </span>
                 </div>

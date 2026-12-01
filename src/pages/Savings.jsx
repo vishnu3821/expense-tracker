@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { usePageGreeting } from '../hooks/usePageGreeting';
+import HoloTiltCard from '../components/Common/HoloTiltCard';
 import { 
   Wallet, 
   Plus, 
@@ -43,7 +44,7 @@ export default function Savings() {
   usePageGreeting("Welcome to savings.");
   const { user } = useAuth();
   const [isVaultUnlocked, setIsVaultUnlocked] = useState(() => {
-    return sessionStorage.getItem('savings_vault_unlocked') === 'true';
+    return localStorage.getItem('savings_vault_keep_unlocked') === 'true' || sessionStorage.getItem('savings_vault_unlocked') === 'true';
   });
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -402,35 +403,39 @@ export default function Savings() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Link to="/more" className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors">
-            <ChevronLeft className="h-6 w-6 text-slate-600 dark:text-slate-400" />
+          <Link to="/more" className="p-2.5 liquid-glass-pill rounded-full transition-transform hover:scale-105">
+            <ChevronLeft className="h-5 w-5 text-slate-600 dark:text-slate-300" />
           </Link>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Your Savings</h2>
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-teal-500/20 text-teal-600 dark:text-teal-300 border border-teal-400/30">Bank Vaults</span>
+            </div>
+            <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">Your Savings</h2>
             <p className="text-slate-500 dark:text-slate-400 text-sm">Track your balance manually across banks.</p>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => {
               sessionStorage.removeItem('savings_vault_unlocked');
+              localStorage.removeItem('savings_vault_keep_unlocked');
               setIsVaultUnlocked(false);
             }}
-            className="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-900/30 text-slate-600 dark:text-slate-400 hover:text-rose-600 rounded-xl transition-all cursor-pointer"
+            className="p-2.5 liquid-glass-pill text-slate-600 dark:text-slate-300 hover:text-rose-500 rounded-2xl transition-all cursor-pointer"
             title="Lock Savings Vault"
           >
             <Lock className="h-5 w-5 text-emerald-500" />
           </button>
           <button 
             onClick={() => setShowTransferModal(true)}
-            className="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-teal-50 dark:hover:bg-teal-900/40 text-slate-600 dark:text-slate-400 hover:text-teal-600 rounded-xl transition-all"
+            className="p-2.5 liquid-glass-pill text-slate-600 dark:text-slate-300 hover:text-teal-500 rounded-2xl transition-all cursor-pointer"
             title="Transfer Money"
           >
             <ArrowRightLeft className="h-5 w-5" />
           </button>
           <button 
             onClick={() => setIsPrivate(!isPrivate)}
-            className="p-2.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors text-slate-500"
+            className="p-2.5 liquid-glass-pill rounded-2xl transition-colors text-slate-500 dark:text-slate-300 cursor-pointer"
             title={isPrivate ? "Show Balances" : "Hide Balances"}
           >
             {isPrivate ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
@@ -442,22 +447,22 @@ export default function Savings() {
               setBalance('');
               setShowModal(true);
             }}
-            className="h-10 w-10 bg-teal-600 hover:bg-teal-700 text-white rounded-xl flex items-center justify-center shadow-lg transition-transform active:scale-95"
+            className="h-10 w-10 bg-teal-500/85 hover:bg-teal-500 text-white rounded-2xl border border-teal-400/40 flex items-center justify-center shadow-lg shadow-teal-500/25 transition-transform active:scale-95 cursor-pointer"
           >
-            <Plus className="h-6 w-6" />
+            <Plus className="h-5 w-5" />
           </button>
         </div>
       </div>
 
       {/* Summary Card */}
-      <div className="relative overflow-hidden rounded-[2.5rem] bg-linear-to-br from-teal-600 to-emerald-800 p-8 text-white shadow-2xl shadow-teal-500/20">
+      <div className="glass-glare relative overflow-hidden rounded-[2.5rem] bg-linear-to-br from-teal-500/30 via-emerald-700/25 to-slate-900/50 backdrop-blur-3xl p-8 text-slate-900 dark:text-white border border-white/60 dark:border-white/20 shadow-[0_20px_50px_rgba(20,184,166,0.2),inset_0_1.5px_1.5px_rgba(255,255,255,0.4)]">
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
-            <div className="h-1.5 w-6 bg-white/40 rounded-full" />
-            <p className="text-teal-100 text-[10px] font-black uppercase tracking-[0.25em]">Combined Savings Portfolio</p>
+            <div className="h-1.5 w-6 bg-emerald-400 rounded-full shadow-[0_0_8px_#10b981]" />
+            <p className="text-teal-800 dark:text-teal-200 text-[10px] font-black uppercase tracking-[0.25em]">Combined Savings Portfolio</p>
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-5xl font-black tracking-tighter">
+            <span className="text-5xl font-black font-sf-mono tracking-tighter">
               {isPrivate ? '••••••••' : `₹${totalSavings.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`}
               <span className="text-xl opacity-60 ml-1">.{(totalSavings % 1).toFixed(2).split('.')[1]}</span>
             </span>
@@ -506,12 +511,12 @@ export default function Savings() {
       {/* Accounts List */}
       <div className="space-y-4">
         {accounts.length === 0 ? (
-          <div className="text-center py-20 bg-slate-50 dark:bg-slate-900/50 rounded-[2.5rem] border-2 border-dashed border-slate-200 dark:border-slate-800">
+          <div className="card glass-glare text-center py-20 rounded-[2.5rem] border-2 border-dashed border-white/50 dark:border-white/15">
             <Wallet className="h-12 w-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500 font-bold">No bank accounts added yet.</p>
+            <p className="text-slate-500 dark:text-slate-300 font-bold">No bank accounts added yet.</p>
             <button 
               onClick={() => setShowModal(true)}
-              className="mt-4 text-teal-600 font-bold hover:underline uppercase text-xs tracking-widest"
+              className="mt-4 text-teal-600 dark:text-teal-400 font-bold hover:underline uppercase text-xs tracking-widest cursor-pointer"
             >
               Add your first account
             </button>
@@ -529,10 +534,13 @@ export default function Savings() {
               const style = cardStyles[idx % cardStyles.length];
 
               return (
-                <div 
-                  key={acc.id} 
+                <HoloTiltCard
+                  key={acc.id}
+                  maxTilt={7}
+                  spotlightSize={340}
+                  spotlightColor="rgba(255, 255, 255, 0.22)"
                   onClick={() => fetchActivity(acc.id)}
-                  className={`relative h-64 w-full overflow-hidden rounded-[2.5rem] p-8 shadow-xl transition-all duration-500 hover:-translate-y-3 hover:rotate-x-2 hover:-rotate-y-2 hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] cursor-pointer active:scale-[0.98] group bg-linear-to-br ${style} border border-white/10`}
+                  className={`glass-glare relative h-64 w-full overflow-hidden rounded-[2.5rem] p-8 shadow-xl hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.5)] cursor-pointer active:scale-[0.98] group bg-linear-to-br ${style} border border-white/20`}
                 >
                   {/* Glassmorphic Patterns */}
                   <div className="absolute -right-10 -bottom-10 h-32 w-32 rounded-full bg-white/5 blur-2xl group-hover:scale-150 transition-transform duration-700" />
@@ -587,7 +595,7 @@ export default function Savings() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </HoloTiltCard>
               );
             })}
           </div>
@@ -596,17 +604,17 @@ export default function Savings() {
 
       {/* Modal */}
       {showModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-md rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-black/5 dark:border-white/10 flex justify-between items-center">
+              <h3 className="text-xl font-black text-slate-900 dark:text-white">
                 {editingId ? 'Update Bank Account' : 'Add Bank Account'}
               </h3>
               <button 
                 onClick={() => setShowModal(false)}
-                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-2 liquid-glass-pill rounded-full transition-all cursor-pointer"
               >
-                <X className="h-6 w-6 text-slate-400" />
+                <X className="h-5 w-5 text-slate-400" />
               </button>
             </div>
             
@@ -683,20 +691,20 @@ export default function Savings() {
 
       {/* Transfer Modal */}
       {showTransferModal && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200" style={{ position: 'fixed' }}>
-          <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-            <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl animate-in fade-in duration-200" style={{ position: 'fixed' }}>
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-md rounded-[2.5rem] border border-white/60 dark:border-white/20 shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-black/5 dark:border-white/10 flex justify-between items-center bg-white/40 dark:bg-white/4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-teal-100 dark:bg-teal-900/50 flex items-center justify-center text-teal-600 dark:text-teal-400">
+                <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-600 dark:text-teal-400">
                   <ArrowRightLeft className="h-5 w-5" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">Transfer Funds</h3>
+                <h3 className="text-xl font-black text-slate-900 dark:text-white">Transfer Funds</h3>
               </div>
               <button 
                 onClick={() => setShowTransferModal(false)}
-                className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-2 liquid-glass-pill rounded-full transition-all cursor-pointer"
               >
-                <X className="h-6 w-6 text-slate-400" />
+                <X className="h-5 w-5 text-slate-400" />
               </button>
             </div>
             

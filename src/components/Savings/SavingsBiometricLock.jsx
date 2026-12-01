@@ -2,16 +2,20 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Fingerprint, ShieldCheck, KeyRound, ArrowLeft, CheckCircle2, AlertCircle, Lock, ShieldAlert, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../contexts/AuthContext';
 
 export default function SavingsBiometricLock({ onUnlock }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   
-  // Check if PIN has already been configured
-  const existingPin = localStorage.getItem('savings_vault_pin');
+  // Check if PIN has already been configured (syncs with Supabase user_metadata)
+  const existingPin = localStorage.getItem('savings_vault_pin') || user?.user_metadata?.savings_vault_pin || '';
   const isFirstTimeSetup = !existingPin;
 
   // Setup state: 'create' | 'confirm' | 'biometric_prompt'
   const [setupStep, setSetupStep] = useState(isFirstTimeSetup ? 'create' : 'unlock');
+  const [keepUnlocked, setKeepUnlocked] = useState(true);
   const [tempPin, setTempPin] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState('');
@@ -88,6 +92,11 @@ export default function SavingsBiometricLock({ onUnlock }) {
     setIsSuccess(true);
     setSuccessMessage(message);
     sessionStorage.setItem('savings_vault_unlocked', 'true');
+    if (keepUnlocked) {
+      localStorage.setItem('savings_vault_keep_unlocked', 'true');
+    } else {
+      localStorage.removeItem('savings_vault_keep_unlocked');
+    }
     setTimeout(() => {
       onUnlock();
     }, 700);
@@ -112,6 +121,9 @@ export default function SavingsBiometricLock({ onUnlock }) {
       if (setupStep === 'confirm') {
         if (nextPin === tempPin) {
           localStorage.setItem('savings_vault_pin', nextPin);
+          if (user) {
+            supabase.auth.updateUser({ data: { savings_vault_pin: nextPin } }).catch(() => {});
+          }
           if (hasBiometrics) {
             setSetupStep('biometric_prompt');
           } else {
@@ -130,8 +142,9 @@ export default function SavingsBiometricLock({ onUnlock }) {
 
       // ── Scenario C: Standard Unlock Mode ──
       if (setupStep === 'unlock') {
-        const storedPin = localStorage.getItem('savings_vault_pin');
+        const storedPin = localStorage.getItem('savings_vault_pin') || user?.user_metadata?.savings_vault_pin;
         if (nextPin === storedPin) {
+          localStorage.setItem('savings_vault_pin', nextPin);
           handleFinalUnlock("PIN Verified! 🔓");
         } else {
           setError('Incorrect PIN. Please try again.');
@@ -164,7 +177,7 @@ export default function SavingsBiometricLock({ onUnlock }) {
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
-        className="w-full max-w-sm rounded-[2.5rem] bg-slate-900/90 border border-emerald-500/30 p-8 shadow-[0_20px_60px_rgba(0,0,0,0.8),0_0_30px_rgba(16,185,129,0.15)] backdrop-blur-2xl text-center relative"
+        className="w-full max-w-sm rounded-[2.5rem] bg-slate-950/75 border border-white/20 p-8 shadow-[0_30px_80px_rgba(0,0,0,0.8),inset_0_1.5px_2px_rgba(255,255,255,0.25)] backdrop-blur-3xl text-center relative"
       >
         {/* Subtle cyber top border accent */}
         <div className="absolute top-0 left-12 right-12 h-0.5 bg-linear-to-r from-transparent via-emerald-400 to-transparent opacity-80" />
@@ -363,6 +376,19 @@ export default function SavingsBiometricLock({ onUnlock }) {
                 ⌫
               </button>
             </div>
+
+            {/* Keep unlocked toggle */}
+            <label className="flex items-center justify-center gap-2 pt-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={keepUnlocked}
+                onChange={(e) => setKeepUnlocked(e.target.checked)}
+                className="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer"
+              />
+              <span className="text-[11px] font-medium text-slate-400">
+                Keep unlocked on this device
+              </span>
+            </label>
           </div>
         )}
       </motion.div>

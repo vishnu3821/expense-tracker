@@ -1,11 +1,75 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
-import { LogOut, Menu, RefreshCw, Cloud, Zap, ArrowRightCircle, MessageSquarePlus, X, Send, Loader2, Mic, Compass } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useTheme, AURORA_THEMES } from '../../contexts/ThemeContext';
+import { LogOut, Menu, RefreshCw, Cloud, Zap, ArrowRightCircle, MessageSquarePlus, X, Send, Loader2, Mic, Compass, Palette } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../../lib/supabase';
+
+const ROUTE_PULSE_LABELS = {
+  '/': 'Command Center',
+  '/add': 'Expense Studio',
+  '/history': 'Timeline',
+  '/splits': 'Split Ledger',
+  '/more': 'Control Center',
+  '/more/savings': 'Bank Vaults',
+  '/more/goals': 'Savings Jars',
+  '/more/education-fees': 'Academic Fees',
+  '/more/admin-breakdown': 'Admin Audit',
+  '/profile': 'Identity Pass',
+};
+
+function getRoutePulseLabel(pathname) {
+  if (pathname in ROUTE_PULSE_LABELS) return ROUTE_PULSE_LABELS[pathname];
+  if (pathname.startsWith('/more/year')) return 'Year Analytics';
+  return 'Liquid OS';
+}
 
 export default function Topbar() {
   const { user, signOut } = useAuth();
+  const { auroraTheme, cycleAuroraTheme } = useTheme();
+  const activeAurora = AURORA_THEMES[auroraTheme] || AURORA_THEMES.emerald;
+  const location = useLocation();
+  const [islandPulse, setIslandPulse] = useState(null);
+  const pulseTimerRef = useRef(null);
+  const isFirstMountRef = useRef(true);
+  const isFirstThemeRef = useRef(true);
+
+  const triggerIslandPulse = (label, swatch = null) => {
+    if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+    setIslandPulse({ label, swatch });
+    pulseTimerRef.current = setTimeout(() => {
+      setIslandPulse(null);
+    }, 2200);
+  };
+
+  useEffect(() => {
+    if (isFirstMountRef.current) {
+      isFirstMountRef.current = false;
+      return;
+    }
+    triggerIslandPulse(getRoutePulseLabel(location.pathname));
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (isFirstThemeRef.current) {
+      isFirstThemeRef.current = false;
+      return;
+    }
+    const themeObj = AURORA_THEMES[auroraTheme];
+    if (themeObj) {
+      triggerIslandPulse(themeObj.name, themeObj.swatch);
+    }
+  }, [auroraTheme]);
+
+  useEffect(() => {
+    const onExpenseAdded = () => triggerIslandPulse('Expense Saved ✓', 'from-emerald-400 to-teal-400');
+    window.addEventListener('expense-added', onExpenseAdded);
+    return () => {
+      window.removeEventListener('expense-added', onExpenseAdded);
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current);
+    };
+  }, []);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [wakeWordEnabled, setWakeWordEnabled] = useState(() => {
@@ -86,24 +150,49 @@ export default function Topbar() {
           </Link>
         </div>
 
-        {/* 🍏 Apple Dynamic Island Capsule */}
-        <div className="hidden lg:flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/90 dark:bg-black/90 text-white border border-white/20 shadow-[0_4px_24px_rgba(0,0,0,0.35)] backdrop-blur-2xl transition-all duration-300 hover:scale-105 select-none">
-          <div className="flex items-center gap-1.5">
-            <span className="relative flex h-2 w-2">
-              <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${wakeWordEnabled ? 'bg-emerald-400' : 'bg-teal-400'}`}></span>
-              <span className={`relative inline-flex rounded-full h-2 w-2 ${wakeWordEnabled ? 'bg-emerald-500' : 'bg-teal-400'}`}></span>
-            </span>
-            <span className="text-[11px] font-semibold tracking-wider uppercase text-white/90">
-              {wakeWordEnabled ? 'Listening' : 'Liquid OS'}
-            </span>
-          </div>
-          <div className="h-2.5 w-px bg-white/20 mx-0.5" />
-          <div className="flex items-center gap-0.5 px-0.5">
-            <span className={`w-0.5 h-3 rounded-full ${wakeWordEnabled ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400/80'}`}></span>
-            <span className={`w-0.5 h-4 rounded-full ${wakeWordEnabled ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400/80'}`}></span>
-            <span className={`w-0.5 h-2 rounded-full ${wakeWordEnabled ? 'bg-emerald-400 animate-pulse' : 'bg-teal-400/80'}`}></span>
-          </div>
-        </div>
+        {/* 🍏 Morphing Apple Dynamic Island Capsule */}
+        <motion.div
+          layout
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+          className={`hidden md:flex items-center gap-2.5 rounded-full bg-slate-900/95 dark:bg-black/95 text-white border shadow-[0_6px_28px_rgba(0,0,0,0.45)] backdrop-blur-2xl select-none overflow-hidden ${
+            islandPulse
+              ? 'px-4.5 py-1.5 border-teal-400/50 shadow-[0_6px_30px_rgba(20,184,166,0.3)]'
+              : 'px-3.5 py-1.5 border-white/20 hover:scale-105'
+          }`}
+        >
+          <motion.div layout className="flex items-center gap-2">
+            {islandPulse?.swatch ? (
+              <span className={`h-2.5 w-2.5 rounded-full bg-linear-to-br ${islandPulse.swatch} ring-1 ring-white/50 shadow-sm shrink-0`} />
+            ) : (
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${islandPulse || wakeWordEnabled ? 'bg-emerald-400' : 'bg-teal-400'}`}></span>
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${islandPulse || wakeWordEnabled ? 'bg-emerald-500' : 'bg-teal-400'}`}></span>
+              </span>
+            )}
+
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={islandPulse ? `pulse-${islandPulse.label}` : (wakeWordEnabled ? 'listening' : 'idle')}
+                initial={{ opacity: 0, y: 6, filter: 'blur(3px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                exit={{ opacity: 0, y: -6, filter: 'blur(3px)' }}
+                transition={{ duration: 0.18 }}
+                className={`text-[11px] font-bold tracking-wider uppercase whitespace-nowrap ${
+                  islandPulse ? 'text-teal-200' : 'text-white/90'
+                }`}
+              >
+                {islandPulse ? islandPulse.label : (wakeWordEnabled ? 'Listening' : 'Liquid OS')}
+              </motion.span>
+            </AnimatePresence>
+          </motion.div>
+
+          <motion.div layout className="h-2.5 w-px bg-white/20 mx-0.5 shrink-0" />
+          <motion.div layout className="flex items-center gap-0.5 px-0.5 shrink-0">
+            <span className={`w-0.5 rounded-full transition-all duration-300 ${islandPulse ? 'h-3.5 bg-teal-300 animate-pulse' : wakeWordEnabled ? 'h-3 bg-emerald-400 animate-pulse' : 'h-3 bg-teal-400/80'}`}></span>
+            <span className={`w-0.5 rounded-full transition-all duration-300 ${islandPulse ? 'h-4.5 bg-emerald-300 animate-pulse' : wakeWordEnabled ? 'h-4 bg-emerald-400 animate-pulse' : 'h-4 bg-teal-400/80'}`}></span>
+            <span className={`w-0.5 rounded-full transition-all duration-300 ${islandPulse ? 'h-2.5 bg-teal-300 animate-pulse' : wakeWordEnabled ? 'h-2 bg-emerald-400 animate-pulse' : 'h-2 bg-teal-400/80'}`}></span>
+          </motion.div>
+        </motion.div>
         
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="text-sm font-medium text-slate-600 dark:text-slate-300 hidden sm:block">
@@ -160,6 +249,16 @@ export default function Topbar() {
               </span>
             </button>
           </div>
+
+          {/* 🌈 1-Tap Aurora Glow Theme Switcher */}
+          <button
+            onClick={cycleAuroraTheme}
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 liquid-glass-pill text-slate-700 dark:text-slate-200 rounded-2xl transition-all active:scale-95 text-xs font-bold cursor-pointer group"
+            title={`Aurora Glow: ${activeAurora.name} (Tap to switch palette)`}
+          >
+            <span className={`h-3.5 w-3.5 rounded-full bg-linear-to-br ${activeAurora.swatch} shadow-sm group-hover:scale-110 transition-transform ring-1 ring-white/40`} />
+            <span className="hidden xl:inline">{activeAurora.name}</span>
+          </button>
 
           {/* 🧭 Interactive App Module Tour Button */}
           <button

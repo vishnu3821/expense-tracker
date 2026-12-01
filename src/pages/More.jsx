@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
-import { useTheme } from '../contexts/ThemeContext';
+import { useTheme, AURORA_THEMES } from '../contexts/ThemeContext';
 import { usePageGreeting } from '../hooks/usePageGreeting';
 import { getExpenseNameWithEmoji } from '../lib/emojiUtils';
 import { format, parseISO } from 'date-fns';
@@ -40,7 +40,8 @@ import { ChevronRight, Calendar, UserCircle, Download,
   Landmark,
   Smartphone,
   Compass,
-  Mic
+  Mic,
+  Palette
 } from 'lucide-react';
 import { requestNotificationPermission } from '../lib/firebase';
 import { isAppInstalled } from '../utils/pwaInstall';
@@ -48,7 +49,7 @@ import { isAppInstalled } from '../utils/pwaInstall';
 export default function More() {
   usePageGreeting("Welcome to More options.");
   const { user, session, signOut } = useAuth();
-  const { isDarkMode, toggleDarkMode } = useTheme();
+  const { isDarkMode, toggleDarkMode, auroraTheme, setAuroraTheme } = useTheme();
   const [wakeWordEnabled, setWakeWordEnabled] = useState(() => {
     return localStorage.getItem('hey_expense_wake_word') === 'true';
   });
@@ -237,8 +238,9 @@ Dive in and try them out today!
       supabase.from('friends').select('id').eq('friend_id', user.id).eq('status', 'pending')
         .then(({ data }) => { if (data) setPendingRequests(data); });
 
-      // Realtime: update pending requests badge live
-      const channel = supabase.channel('friend-requests-more')
+      // Realtime: update pending requests badge live (unique channel ID avoids collisions during fast route transitions)
+      const channelName = `friend-requests-more-${user.id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      const channel = supabase.channel(channelName)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'friends', filter: `friend_id=eq.${user.id}` }, () => {
           supabase.from('friends').select('*').eq('friend_id', user.id).eq('status', 'pending')
             .then(({ data }) => { if (data) setPendingRequests(data); });
@@ -1010,20 +1012,114 @@ Dive in and try them out today!
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 max-w-2xl mx-auto">
+    <div className="space-y-6 animate-in fade-in duration-500 max-w-2xl mx-auto pb-10">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">More Options</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">Manage your data and account.</p>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-teal-500/20 text-teal-600 dark:text-teal-300 border border-teal-400/30">Control Center</span>
+        </div>
+        <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight">More Options</h2>
+        <p className="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Manage your modules, glass theme, and account.</p>
       </div>
 
-      <div className="card overflow-hidden">
+      {/* 🕹️ Apple Control Center Quick Tiles */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <Link
+          to="/more/year"
+          className="card glass-glare p-4 flex flex-col justify-between gap-3 hover:scale-[1.03] active:scale-[0.98] transition-all group"
+        >
+          <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-600 dark:text-teal-300 group-hover:scale-110 transition-transform shadow-sm">
+            <Calendar className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight">Year Stats</h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">Monthly view</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/more/savings"
+          className="card glass-glare p-4 flex flex-col justify-between gap-3 hover:scale-[1.03] active:scale-[0.98] transition-all group"
+        >
+          <div className="h-10 w-10 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-600 dark:text-indigo-300 group-hover:scale-110 transition-transform shadow-sm">
+            <Wallet className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight">Savings</h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">Bank vaults</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/more/goals"
+          className="card glass-glare p-4 flex flex-col justify-between gap-3 hover:scale-[1.03] active:scale-[0.98] transition-all group"
+        >
+          <div className="h-10 w-10 rounded-2xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-600 dark:text-amber-300 group-hover:scale-110 transition-transform shadow-sm">
+            <Trophy className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight">Goal Jars</h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">3D targets</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/splits"
+          className="card glass-glare p-4 flex flex-col justify-between gap-3 hover:scale-[1.03] active:scale-[0.98] transition-all group"
+        >
+          <div className="h-10 w-10 rounded-2xl bg-orange-500/15 border border-orange-400/30 flex items-center justify-center text-orange-600 dark:text-orange-300 group-hover:scale-110 transition-transform shadow-sm">
+            <HandCoins className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-xs font-extrabold text-slate-900 dark:text-white tracking-tight">Splits</h3>
+            <p className="text-[10px] text-slate-500 dark:text-slate-400">Settle debts</p>
+          </div>
+        </Link>
+      </div>
+
+      {/* 🌈 Aurora Glass Glow Customizer */}
+      <div className="card glass-glare p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3 mb-3.5">
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/30 flex items-center justify-center text-teal-600 dark:text-teal-300">
+              <Palette className="h-5 w-5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white">Aurora Glow Palette</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Customize the live glass light refraction</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {Object.values(AURORA_THEMES).map((themeObj) => {
+            const active = auroraTheme === themeObj.id;
+            return (
+              <button
+                key={themeObj.id}
+                onClick={() => setAuroraTheme(themeObj.id)}
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                  active
+                    ? 'liquid-glass-pill border-teal-400/60 dark:border-white/40 scale-[1.02] shadow-md'
+                    : 'bg-white/40 dark:bg-white/4 border-white/40 dark:border-white/10 hover:bg-white/60 dark:hover:bg-white/10'
+                }`}
+              >
+                <span className={`h-5 w-5 rounded-full bg-linear-to-br ${themeObj.swatch} shrink-0 ring-2 ${active ? 'ring-white shadow-md' : 'ring-white/30'}`} />
+                <span className={`text-xs font-bold truncate ${active ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                  {themeObj.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="card glass-glare overflow-hidden">
         <div className="p-2 space-y-1">
           <Link 
             to="/more/year" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-100 dark:group-hover:bg-teal-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-transform group-hover:scale-105">
                 <Calendar className="h-5 w-5" />
               </div>
               <div>
@@ -1036,10 +1132,10 @@ Dive in and try them out today!
 
           <Link 
             to="/more/savings" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-colors group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-transform group-hover:scale-105">
                 <Wallet className="h-5 w-5" />
               </div>
               <div>
@@ -1052,10 +1148,10 @@ Dive in and try them out today!
 
           <Link 
             to="/more/goals" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-transform group-hover:scale-105">
                 <Trophy className="h-5 w-5" />
               </div>
               <div>
@@ -1068,10 +1164,10 @@ Dive in and try them out today!
 
           <button 
             onClick={openFriendsModal}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left border-t border-slate-100 dark:border-slate-800"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left border-t border-black/5 dark:border-white/8 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="relative h-10 w-10 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-colors group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50">
+              <div className="relative h-10 w-10 rounded-2xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-transform group-hover:scale-105">
                 <Users className="h-5 w-5" />
                 {pendingRequests.length > 0 && (
                   <span className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center">
@@ -1091,10 +1187,10 @@ Dive in and try them out today!
 
           <Link 
             to="/more/education-fees" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-emerald-50 dark:bg-emerald-900/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 transition-colors group-hover:bg-emerald-100 dark:group-hover:bg-emerald-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-105">
                 <GraduationCap className="h-5 w-5" />
               </div>
               <div>
@@ -1107,10 +1203,10 @@ Dive in and try them out today!
 
           <Link 
             to="/splits" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 transition-colors group-hover:bg-orange-100 dark:group-hover:bg-orange-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-orange-600 dark:text-orange-400 transition-transform group-hover:scale-105">
                 <HandCoins className="h-5 w-5" />
               </div>
               <div>
@@ -1123,10 +1219,10 @@ Dive in and try them out today!
 
           <Link 
             to="/profile" 
-            className="flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
+            className="flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-colors group-hover:bg-blue-100 dark:group-hover:bg-blue-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-blue-500/15 border border-blue-400/25 flex items-center justify-center text-blue-600 dark:text-blue-400 transition-transform group-hover:scale-105">
                 <UserCircle className="h-5 w-5" />
               </div>
               <div>
@@ -1140,10 +1236,10 @@ Dive in and try them out today!
           <button 
             onClick={handleExportCSV}
             disabled={isExporting}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left disabled:opacity-50"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left disabled:opacity-50 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-purple-50 dark:bg-purple-900/30 flex items-center justify-center text-purple-600 dark:text-purple-400 transition-colors group-hover:bg-purple-100 dark:group-hover:bg-purple-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center text-purple-600 dark:text-purple-400 transition-transform group-hover:scale-105">
                 {isExporting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
               </div>
               <div>
@@ -1153,13 +1249,13 @@ Dive in and try them out today!
             </div>
           </button>
 
-          <div className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
+          <div className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group">
             <button 
               onClick={handleExportPDF}
               disabled={isPdfExporting}
-              className="flex-1 flex items-center gap-4 text-left disabled:opacity-50"
+              className="flex-1 flex items-center gap-4 text-left disabled:opacity-50 cursor-pointer"
             >
-              <div className="h-10 w-10 rounded-full bg-rose-50 dark:bg-rose-900/30 flex items-center justify-center text-rose-600 dark:text-rose-400 transition-colors group-hover:bg-rose-100 dark:group-hover:bg-rose-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-600 dark:text-rose-400 transition-transform group-hover:scale-105">
                 {isPdfExporting ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileText className="h-5 w-5" />}
               </div>
               <div>
@@ -1169,7 +1265,7 @@ Dive in and try them out today!
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); setIncludeProfilePicInPdf(!includeProfilePicInPdf); }}
-              className="ml-4 flex items-center gap-2 p-2 text-slate-400 hover:text-emerald-500 transition-colors"
+              className="ml-4 flex items-center gap-2 p-2 text-slate-400 hover:text-emerald-500 transition-colors cursor-pointer"
               title="Toggle Profile Picture in PDF"
             >
               <span className={`text-[10px] font-black uppercase tracking-widest whitespace-nowrap ${includeProfilePicInPdf ? 'text-emerald-500' : 'text-slate-400'}`}>
@@ -1185,10 +1281,10 @@ Dive in and try them out today!
 
           <button 
             onClick={handleScanDuplicates}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-100 dark:group-hover:bg-teal-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-transform group-hover:scale-105">
                 <Search className="h-5 w-5" />
               </div>
               <div>
@@ -1200,15 +1296,15 @@ Dive in and try them out today!
         </div>
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="card glass-glare overflow-hidden">
         <div className="p-2 space-y-1">
           <button 
             onClick={handleToggleNotifications}
             disabled={isTogglingNotifications}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left disabled:opacity-50"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left disabled:opacity-50 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-orange-50 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 transition-colors group-hover:bg-orange-100 dark:group-hover:bg-orange-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-orange-500/15 border border-orange-400/25 flex items-center justify-center text-orange-600 dark:text-orange-400 transition-transform group-hover:scale-105">
                 {notificationsEnabled ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
               </div>
               <div>
@@ -1225,10 +1321,10 @@ Dive in and try them out today!
             <button 
               onClick={handleSendTestNotification}
               disabled={isTesting}
-              className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left disabled:opacity-50 border-t border-slate-100 dark:border-slate-800"
+              className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left disabled:opacity-50 border-t border-black/5 dark:border-white/8 cursor-pointer"
             >
               <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-100 dark:group-hover:bg-teal-900/50">
+                <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-transform group-hover:scale-105">
                   {isTesting ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bell className="h-5 w-5" />}
                 </div>
                 <div>
@@ -1242,10 +1338,10 @@ Dive in and try them out today!
 
           <button 
             onClick={toggleDarkMode}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors group-hover:bg-slate-200 dark:group-hover:bg-slate-700">
+              <div className="h-10 w-10 rounded-2xl bg-slate-500/15 border border-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-transform group-hover:scale-105">
                 {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </div>
               <div>
@@ -1266,10 +1362,10 @@ Dive in and try them out today!
                 window.dispatchEvent(new CustomEvent('pwa-open-install-prompt'));
               }
             }}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left border-t border-slate-100 dark:border-slate-800"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left border-t border-black/5 dark:border-white/8 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-colors group-hover:bg-amber-100 dark:group-hover:bg-amber-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-600 dark:text-amber-400 transition-transform group-hover:scale-105">
                 <Smartphone className="h-5 w-5" />
               </div>
               <div>
@@ -1294,10 +1390,10 @@ Dive in and try them out today!
           {/* 🎙️ Hey Expense Wake Word Toggle */}
           <button 
             onClick={handleToggleWakeWord}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left border-t border-slate-100 dark:border-slate-800 cursor-pointer"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left border-t border-black/5 dark:border-white/8 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-100 dark:group-hover:bg-teal-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-transform group-hover:scale-105">
                 <Mic className="h-5 w-5" />
               </div>
               <div>
@@ -1315,10 +1411,10 @@ Dive in and try them out today!
           {/* 🧭 Interactive App Guided Tour */}
           <button 
             onClick={() => window.dispatchEvent(new CustomEvent('start-app-tour'))}
-            className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left border-t border-slate-100 dark:border-slate-800 cursor-pointer"
+            className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left border-t border-black/5 dark:border-white/8 cursor-pointer"
           >
             <div className="flex items-center gap-4">
-              <div className="h-10 w-10 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-colors group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50">
+              <div className="h-10 w-10 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-transform group-hover:scale-105">
                 <Compass className="h-5 w-5" />
               </div>
               <div>
@@ -1332,14 +1428,14 @@ Dive in and try them out today!
       </div>
 
       {user?.email === 'p.vishnuprabhakar@gmail.com' && (
-        <div className="card overflow-hidden">
+        <div className="card glass-glare overflow-hidden">
           <div className="p-2 space-y-1">
             <Link 
               to="/more/admin-breakdown"
-              className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left"
+              className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left"
             >
               <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-full bg-indigo-50 dark:bg-indigo-900/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-colors group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50">
+                <div className="h-10 w-10 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-600 dark:text-indigo-400 transition-transform group-hover:scale-105">
                   <FileText className="h-5 w-5" />
                 </div>
                 <div>
@@ -1352,10 +1448,10 @@ Dive in and try them out today!
 
             <button 
               onClick={openBroadcastDashboard}
-              className="w-full flex items-center justify-between p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left border-t border-slate-100 dark:border-slate-800"
+              className="w-full flex items-center justify-between p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left border-t border-black/5 dark:border-white/8 cursor-pointer"
             >
               <div className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-full bg-teal-50 dark:bg-teal-900/30 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-100 dark:group-hover:bg-teal-900/50">
+                <div className="h-10 w-10 rounded-2xl bg-teal-500/15 border border-teal-400/25 flex items-center justify-center text-teal-600 dark:text-teal-400 transition-transform group-hover:scale-105">
                   <Megaphone className="h-5 w-5" />
                 </div>
                 <div>
@@ -1370,10 +1466,10 @@ Dive in and try them out today!
       )}
 
       {/* Payment QRs Section */}
-      <div className="card overflow-hidden mt-6 mb-6" id="qr-section">
-        <div className="p-4 border-b border-slate-100 dark:border-slate-800/50 flex items-center justify-between">
+      <div className="card glass-glare overflow-hidden mt-6 mb-6" id="qr-section">
+        <div className="p-4 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-             <div className="h-10 w-10 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-900/30 flex items-center justify-center">
+             <div className="h-10 w-10 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-400/25 flex items-center justify-center">
                 <Landmark className="h-5 w-5 text-fuchsia-600 dark:text-fuchsia-400" />
              </div>
              <div>
@@ -1385,11 +1481,11 @@ Dive in and try them out today!
         <div className="p-4">
           <div className="grid grid-cols-2 gap-3">
             {paymentQrs.map((qr) => (
-              <div key={qr.id} className="relative group rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 aspect-4/3 bg-white dark:bg-slate-800">
+              <div key={qr.id} className="relative group rounded-2xl overflow-hidden border border-white/60 dark:border-white/15 aspect-4/3 bg-white/70 dark:bg-white/5 backdrop-blur-xl">
                 <img src={qr.url} alt={qr.name} className="w-full h-full object-contain p-2" />
-                <div className="absolute inset-0 bg-slate-900/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2">
+                <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-2">
                   <p className="text-white font-bold text-[10px] mb-2 text-center line-clamp-1">{qr.name}</p>
-                  <button onClick={() => handleDeleteQr(qr.id)} className="bg-red-500 text-white px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-red-600 transition-colors">
+                  <button onClick={() => handleDeleteQr(qr.id)} className="bg-red-500 text-white px-3 py-1 rounded-xl text-[10px] font-bold hover:bg-red-600 transition-colors cursor-pointer">
                     Delete
                   </button>
                 </div>
@@ -1399,15 +1495,15 @@ Dive in and try them out today!
             <button 
               onClick={() => qrInputRef.current?.click()}
               disabled={isUploadingQr}
-              className="flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-fuchsia-500 hover:bg-fuchsia-50 dark:hover:bg-fuchsia-900/20 transition-all aspect-4/3"
+              className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-white/60 dark:border-white/15 bg-white/30 dark:bg-white/4 hover:border-fuchsia-500 hover:bg-fuchsia-500/10 transition-all aspect-4/3 cursor-pointer"
             >
               <input type="file" ref={qrInputRef} className="hidden" accept="image/*" onChange={handleQrUpload} />
               {isUploadingQr ? (
                 <Loader2 className="h-6 w-6 text-fuchsia-500 animate-spin" />
               ) : (
                 <>
-                  <div className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-                    <Camera className="h-4 w-4 text-slate-500" />
+                  <div className="h-8 w-8 rounded-full bg-white/70 dark:bg-white/10 flex items-center justify-center">
+                    <Camera className="h-4 w-4 text-slate-500 dark:text-slate-300" />
                   </div>
                   <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">Upload QR</span>
                 </>
@@ -1417,13 +1513,13 @@ Dive in and try them out today!
         </div>
       </div>
 
-      <div className="card overflow-hidden">
+      <div className="card glass-glare overflow-hidden">
         <div className="p-2 space-y-1">
           <button 
             onClick={handleSignOut}
-            className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left"
+            className="w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-white/60 dark:hover:bg-white/6 transition-colors group text-left cursor-pointer"
           >
-            <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-400 transition-colors group-hover:bg-slate-200 dark:group-hover:bg-slate-800">
+            <div className="h-10 w-10 rounded-2xl bg-slate-500/15 border border-white/20 flex items-center justify-center text-slate-600 dark:text-slate-400 transition-transform group-hover:scale-105">
               <LogOut className="h-5 w-5" />
             </div>
             <div>
@@ -1434,9 +1530,9 @@ Dive in and try them out today!
           
           <button 
             onClick={() => setShowDeleteAccountModal(true)}
-            className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors group text-left"
+            className="w-full flex items-center gap-4 p-4 rounded-2xl hover:bg-red-500/10 transition-colors group text-left cursor-pointer"
           >
-            <div className="h-10 w-10 rounded-full bg-red-50 dark:bg-red-900/20 flex items-center justify-center text-red-600 dark:text-red-400 transition-colors group-hover:bg-red-100 dark:group-hover:bg-red-900/40">
+            <div className="h-10 w-10 rounded-2xl bg-red-500/15 border border-red-400/25 flex items-center justify-center text-red-600 dark:text-red-400 transition-transform group-hover:scale-105">
               <Trash2 className="h-5 w-5" />
             </div>
             <div>
@@ -2013,16 +2109,16 @@ Dive in and try them out today!
       )}
       {/* Deduplication Modal */}
       {showDedupeModal && createPortal(
-        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl">
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-3xl rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.35)] border border-white/60 dark:border-white/20 flex flex-col max-h-[90vh]">
+            <div className="px-6 py-4 border-b border-black/5 dark:border-white/10 flex justify-between items-center bg-white/50 dark:bg-slate-950/40 backdrop-blur-2xl">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 bg-teal-100 dark:bg-teal-900/50 rounded-full flex items-center justify-center">
+                <div className="h-10 w-10 bg-teal-500/15 border border-teal-400/30 rounded-2xl flex items-center justify-center">
                   <Search className="h-5 w-5 text-teal-600 dark:text-teal-400" />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg text-slate-900 dark:text-white">Duplicate Records</h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {isScanningDupes 
                       ? 'Scanning your database for duplicates...' 
                       : `Found ${dedupeGroups.length} matching transaction groups`}
@@ -2031,13 +2127,13 @@ Dive in and try them out today!
               </div>
               <button 
                 onClick={() => setShowDedupeModal(false)}
-                className="p-2 hover:bg-slate-200 dark:hover:bg-slate-800 rounded-full transition-colors"
+                className="p-2 liquid-glass-pill rounded-full transition-all hover:scale-105 cursor-pointer"
               >
-                <X className="h-5 w-5 text-slate-500" />
+                <X className="h-5 w-5 text-slate-500 dark:text-slate-300" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto bg-slate-50 dark:bg-slate-900 flex-1">
+            <div className="p-6 overflow-y-auto bg-transparent flex-1">
               {isScanningDupes ? (
                 <div className="flex flex-col items-center justify-center py-12 text-slate-500">
                   <Loader2 className="h-10 w-10 animate-spin text-teal-500 mb-4" />
@@ -2045,22 +2141,22 @@ Dive in and try them out today!
                 </div>
               ) : dedupeGroups.length === 0 ? (
                 <div className="text-center py-12">
-                  <div className="h-16 w-16 bg-teal-50 dark:bg-teal-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <div className="h-16 w-16 bg-teal-500/15 border border-teal-400/30 rounded-3xl flex items-center justify-center mx-auto mb-4">
                     <CheckCircle className="h-8 w-8 text-teal-500" />
                   </div>
                   <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">No Duplicates Found</h3>
-                  <p className="text-slate-500">Your records are perfectly clean! We didn't find any double-logged expenses.</p>
+                  <p className="text-slate-500 dark:text-slate-400">Your records are perfectly clean! We didn't find any double-logged expenses.</p>
                 </div>
               ) : (
                 <div className="space-y-6">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-teal-50 dark:bg-teal-900/20 p-4 rounded-xl border border-teal-100 dark:border-teal-900/50 gap-4">
-                    <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between bg-teal-500/10 p-4 rounded-2xl border border-teal-400/25 gap-4">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                       <strong>Note:</strong> Merging will keep the most complete record and delete the extra accidental copies from your database.
                     </p>
                     <button
                       onClick={() => setShowConfirmMergeAll(true)}
                       disabled={isMergingAll}
-                      className="shrink-0 text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                      className="shrink-0 text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-2xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm cursor-pointer"
                     >
                       {isMergingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
                       Merge All {dedupeGroups.length} Groups
@@ -2073,17 +2169,17 @@ Dive in and try them out today!
                     const isExpanded = expandedDedupeGroup === idx;
                     
                     return (
-                      <div key={idx} className="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+                      <div key={idx} className="bg-white/60 dark:bg-white/5 rounded-2xl border border-white/50 dark:border-white/15 overflow-hidden shadow-sm">
                         <div 
-                          className="px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
+                          className="px-4 py-3 bg-white/40 dark:bg-white/4 border-b border-black/5 dark:border-white/10 flex justify-between items-center cursor-pointer hover:bg-white/70 dark:hover:bg-white/8 transition-colors"
                           onClick={() => setExpandedDedupeGroup(isExpanded ? null : idx)}
                         >
                           <div className="flex items-center gap-2">
                             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Transaction ID</span>
-                            <code className="text-xs font-mono bg-slate-200 dark:bg-slate-700 px-2 py-1 rounded text-slate-700 dark:text-slate-300">
+                            <code className="text-xs font-mono bg-black/5 dark:bg-white/10 px-2 py-1 rounded text-slate-700 dark:text-slate-300">
                               {txnId}
                             </code>
-                            <span className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold ml-2">
+                            <span className="text-xs bg-amber-500/15 text-amber-700 dark:text-amber-300 px-2 py-0.5 rounded-full font-bold ml-2 border border-amber-400/25">
                               {group.length} duplicates
                             </span>
                           </div>
@@ -2091,7 +2187,7 @@ Dive in and try them out today!
                             <button
                               onClick={(e) => { e.stopPropagation(); handleMergeGroup(group); }}
                               disabled={isMerging}
-                              className="text-xs font-bold bg-teal-500 hover:bg-teal-600 text-white px-4 py-1.5 rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50"
+                              className="text-xs font-bold bg-teal-500 hover:bg-teal-600 text-white px-4 py-1.5 rounded-xl transition-colors flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                             >
                               {isMerging ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle className="h-3 w-3" />}
                               Merge into one
@@ -2101,9 +2197,9 @@ Dive in and try them out today!
                         </div>
                         
                         {isExpanded && (
-                          <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
+                          <div className="divide-y divide-black/5 dark:divide-white/8">
                           {group.map((exp) => (
-                            <div key={exp.id} className="p-4 flex justify-between items-center hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div key={exp.id} className="p-4 flex justify-between items-center hover:bg-white/40 dark:hover:bg-white/4 transition-colors">
                               <div>
                                 <h4 className="font-semibold text-slate-900 dark:text-white">{getExpenseNameWithEmoji(exp.name || 'Unnamed')}</h4>
                                 <div className="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -2113,7 +2209,7 @@ Dive in and try them out today!
                                 </div>
                               </div>
                               <div className="text-right">
-                                <span className="font-bold text-slate-900 dark:text-white">₹{Number(exp.amount).toLocaleString('en-IN')}</span>
+                                <span className="font-bold font-sf-mono text-slate-900 dark:text-white">₹{Number(exp.amount).toLocaleString('en-IN')}</span>
                               </div>
                             </div>
                           ))}
@@ -2132,25 +2228,25 @@ Dive in and try them out today!
 
       {/* Merge All Confirmation Modal */}
       {showConfirmMergeAll && createPortal(
-        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col items-center text-center">
-            <div className="h-14 w-14 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle className="h-7 w-7 text-amber-600 dark:text-amber-500" />
+        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl">
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] border border-white/60 dark:border-white/20 p-6 sm:p-8 flex flex-col items-center text-center">
+            <div className="h-14 w-14 bg-amber-500/15 border border-amber-400/30 rounded-3xl flex items-center justify-center mb-4">
+              <CheckCircle className="h-7 w-7 text-amber-500" />
             </div>
-            <h3 className="font-bold text-xl text-slate-900 dark:text-white mb-2">Merge All Duplicates?</h3>
+            <h3 className="font-black text-xl text-slate-900 dark:text-white mb-2">Merge All Duplicates?</h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-8">
               Are you sure you want to merge all {dedupeGroups.length} duplicate groups? This action will permanently delete the extra copies from your database.
             </p>
             <div className="flex gap-3 w-full">
               <button 
                 onClick={() => setShowConfirmMergeAll(false)}
-                className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold transition-colors"
+                className="flex-1 py-3 px-4 liquid-glass-pill text-slate-700 dark:text-slate-300 rounded-2xl font-bold transition-all cursor-pointer"
               >
                 Cancel
               </button>
               <button 
                 onClick={executeMergeAll}
-                className="flex-1 py-3 px-4 bg-teal-500 hover:bg-teal-600 text-white rounded-xl font-bold transition-colors shadow-lg shadow-teal-500/30"
+                className="flex-1 py-3 px-4 bg-teal-500/90 hover:bg-teal-500 text-white rounded-2xl font-bold transition-all shadow-lg shadow-teal-500/30 border border-teal-400/40 cursor-pointer"
               >
                 Yes, Merge All
               </button>
@@ -2162,20 +2258,20 @@ Dive in and try them out today!
 
       {/* Delete Account Modal */}
       {showDeleteAccountModal && createPortal(
-        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md">
-          <div className="bg-white dark:bg-[#0b1120] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800">
+        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-xl">
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-md rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] border border-white/60 dark:border-white/20">
             <div className="p-8 text-center relative">
               <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-red-500 via-rose-500 to-red-500" />
-              <div className="h-20 w-20 bg-red-100 dark:bg-red-900/20 rounded-full flex items-center justify-center mx-auto mb-6 relative">
-                <div className="absolute inset-0 bg-red-500/20 animate-ping rounded-full" />
-                <Trash2 className="h-10 w-10 text-red-600 dark:text-red-500 relative z-10" />
+              <div className="h-20 w-20 bg-red-500/15 border border-red-400/30 rounded-3xl flex items-center justify-center mx-auto mb-6 relative">
+                <div className="absolute inset-0 bg-red-500/20 animate-ping rounded-3xl" />
+                <Trash2 className="h-10 w-10 text-red-500 relative z-10" />
               </div>
               <h3 className="font-black text-2xl text-slate-900 dark:text-white mb-4 tracking-tight">
                 Delete Account Request
               </h3>
               
-              <div className="bg-red-50 dark:bg-red-900/10 rounded-2xl p-4 mb-8 text-left border border-red-100 dark:border-red-900/20">
-                <p className="text-sm font-medium text-red-800 dark:text-red-400 leading-relaxed text-center">
+              <div className="bg-red-500/10 rounded-2xl p-4 mb-8 text-left border border-red-400/25">
+                <p className="text-sm font-medium text-red-700 dark:text-red-300 leading-relaxed text-center">
                   If you delete your account, <strong className="font-black uppercase">all data will be lost</strong> and is not recoverable at any cost. Your account will be permanently deleted in 3 days.
                 </p>
               </div>
@@ -2184,14 +2280,14 @@ Dive in and try them out today!
                 <button 
                   onClick={() => setShowDeleteAccountModal(false)}
                   disabled={isDeletingAccount}
-                  className="flex-1 py-3.5 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold transition-colors disabled:opacity-50"
+                  className="flex-1 py-3.5 px-4 liquid-glass-pill text-slate-700 dark:text-slate-300 rounded-2xl font-bold transition-all disabled:opacity-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button 
                   onClick={handleDeleteAccount}
                   disabled={isDeletingAccount}
-                  className="flex-1 py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold transition-colors shadow-lg shadow-red-500/30 flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 py-3.5 px-4 bg-red-500/90 hover:bg-red-500 text-white rounded-2xl font-bold transition-all shadow-lg shadow-red-500/30 border border-red-400/40 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {isDeletingAccount ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
                   {isDeletingAccount ? 'Processing...' : 'Delete Account'}
@@ -2205,9 +2301,9 @@ Dive in and try them out today!
 
       {/* QR Name Modal */}
       {showQrNameModal && createPortal(
-        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col">
-            <h3 className="font-bold text-lg text-slate-900 dark:text-white mb-2">Name your QR Code</h3>
+        <div className="fixed inset-0 z-110 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xl">
+          <div className="bg-white/90 dark:bg-slate-950/85 backdrop-blur-3xl w-full max-w-sm rounded-[2.5rem] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.7),inset_0_1.5px_2px_rgba(255,255,255,0.4)] border border-white/60 dark:border-white/20 p-6 sm:p-8 flex flex-col">
+            <h3 className="font-black text-lg text-slate-900 dark:text-white mb-2">Name your QR Code</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
               Give it a label like "GPay", "SBI", or "HDFC" to easily identify it later.
             </p>
@@ -2217,19 +2313,19 @@ Dive in and try them out today!
               value={qrNameInput}
               onChange={(e) => setQrNameInput(e.target.value)}
               placeholder="e.g. GPay"
-              className="w-full bg-slate-100 dark:bg-slate-800 border-none rounded-xl px-4 py-3 text-slate-900 dark:text-white mb-6 focus:ring-2 focus:ring-fuchsia-500 transition-all outline-none"
+              className="input-field mb-6"
             />
             <div className="flex gap-3 w-full">
               <button 
                 onClick={cancelQrUpload}
-                className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl font-bold transition-colors text-sm"
+                className="flex-1 py-3 px-4 liquid-glass-pill text-slate-700 dark:text-slate-300 rounded-2xl font-bold transition-all text-sm cursor-pointer"
               >
                 Cancel
               </button>
               <button 
                 onClick={executeQrUpload}
                 disabled={!qrNameInput.trim()}
-                className="flex-1 py-3 px-4 bg-fuchsia-500 hover:bg-fuchsia-600 text-white rounded-xl font-bold transition-colors shadow-lg shadow-fuchsia-500/30 text-sm disabled:opacity-50"
+                className="flex-1 py-3 px-4 bg-fuchsia-500/90 hover:bg-fuchsia-500 text-white rounded-2xl font-bold transition-all shadow-lg shadow-fuchsia-500/30 border border-fuchsia-400/40 text-sm disabled:opacity-50 cursor-pointer"
               >
                 Upload QR
               </button>

@@ -11,6 +11,8 @@ import { set as idbSet } from 'idb-keyval';
 import { requestNotificationPermission } from '../lib/firebase';
 import { usePageGreeting } from '../hooks/usePageGreeting';
 import PendingSplitToast from '../components/Dashboard/PendingSplitToast';
+import AnimatedNumber from '../components/Common/AnimatedNumber';
+import HoloTiltCard from '../components/Common/HoloTiltCard';
 
 export default function Dashboard() {
   usePageGreeting("Welcome to Expense Monitor Dashboard");
@@ -414,7 +416,12 @@ export default function Dashboard() {
           
           if (id === 'command-center') {
             widgetContent = (
-              <div className="w-full h-full relative overflow-hidden bg-linear-to-br from-white/10 via-slate-900/40 to-teal-950/30 dark:from-white/8 dark:via-slate-900/45 dark:to-teal-950/35 rounded-[2.5rem] p-6 sm:p-8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.5),inset_0_1.5px_1.5px_rgba(255,255,255,0.35)] border border-white/25 dark:border-white/20 backdrop-blur-3xl cursor-grab active:cursor-grabbing glass-glare">
+              <HoloTiltCard
+                maxTilt={3.5}
+                spotlightSize={480}
+                spotlightColor="rgba(45, 212, 191, 0.14)"
+                className="w-full h-full relative overflow-hidden bg-linear-to-br from-white/10 via-slate-900/40 to-teal-950/30 dark:from-white/8 dark:via-slate-900/45 dark:to-teal-950/35 rounded-[2.5rem] p-6 sm:p-8 text-white shadow-[0_20px_60px_rgba(0,0,0,0.5),inset_0_1.5px_1.5px_rgba(255,255,255,0.35)] border border-white/25 dark:border-white/20 backdrop-blur-3xl cursor-grab active:cursor-grabbing glass-glare"
+              >
                 <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-teal-500/20 blur-3xl" />
                 <div className="absolute top-6 right-6 z-20 text-white/40 hover:text-white bg-white/5 hover:bg-white/10 p-2 rounded-2xl backdrop-blur-xl border border-white/10 transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-5 w-5" />
@@ -438,7 +445,9 @@ export default function Dashboard() {
                     <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
                       <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Today's Flow</p>
                       <div className="flex items-baseline gap-1 flex-wrap">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono">₹{Math.round(stats.today).toLocaleString('en-IN')}</span>
+                        <span className="text-xl sm:text-2xl font-black text-white truncate">
+                          <AnimatedNumber value={stats.today} prefix="₹" />
+                        </span>
                         <span className="text-[10px] font-bold text-emerald-400 font-sf-mono">{(stats.today / (stats.month || 1) * 100).toFixed(0)}% of month</span>
                       </div>
                       <div className="h-1.5 w-full bg-white/10 rounded-full mt-2 overflow-hidden">
@@ -449,7 +458,9 @@ export default function Dashboard() {
                     <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
                       <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Monthly Spending</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-emerald-300 truncate font-sf-mono">₹{Math.round(stats.month).toLocaleString('en-IN')}</span>
+                        <span className="text-xl sm:text-2xl font-black text-emerald-300 truncate">
+                          <AnimatedNumber value={stats.month} prefix="₹" />
+                        </span>
                       </div>
                       <p className="text-[10px] font-bold text-teal-300/80 italic truncate">Cumulative Month Activity</p>
                     </div>
@@ -457,8 +468,8 @@ export default function Dashboard() {
                     <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
                       <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">Annual Outflow</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono" title={`₹${stats.year.toLocaleString('en-IN')}`}>
-                          ₹{Math.round(stats.year).toLocaleString('en-IN')}
+                        <span className="text-xl sm:text-2xl font-black text-white truncate" title={`₹${stats.year.toLocaleString('en-IN')}`}>
+                          <AnimatedNumber value={stats.year} prefix="₹" />
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-2">
@@ -470,7 +481,9 @@ export default function Dashboard() {
                     <div className="space-y-1 min-w-0 p-3.5 rounded-2xl bg-white/10 dark:bg-white/6 border border-white/20 dark:border-white/15 backdrop-blur-2xl shadow-[inset_0_1px_1px_rgba(255,255,255,0.3)] hover:scale-[1.02] transition-transform">
                       <p className="text-[10px] font-black text-white/50 uppercase tracking-widest truncate">All-Time Logs</p>
                       <div className="flex items-baseline gap-1">
-                        <span className="text-xl sm:text-2xl font-black text-white truncate font-sf-mono">{stats.totalTransactions?.toLocaleString('en-IN') || 0}</span>
+                        <span className="text-xl sm:text-2xl font-black text-white truncate">
+                          <AnimatedNumber value={stats.totalTransactions || 0} />
+                        </span>
                       </div>
                       <p className="text-[10px] font-bold text-white/40 italic truncate">Total Expenses Tracked</p>
                     </div>
@@ -481,13 +494,13 @@ export default function Dashboard() {
                 <div className="absolute top-0 right-0 h-40 w-40 bg-emerald-500/15 blur-[80px] rounded-full -mr-10 -mt-10 pointer-events-none" />
                 <div className="absolute bottom-0 left-0 h-32 w-32 bg-teal-500/10 blur-[60px] rounded-full -ml-10 -mb-10 pointer-events-none" />
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-64 w-64 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none" />
-              </div>
+              </HoloTiltCard>
             );
           } else if (id === 'calendar') {
             wrapperClasses = "w-full lg:w-[calc(50%-10px)] transition-all duration-300 group";
             widgetContent = (
-              <div className="w-full h-full card p-6 relative cursor-grab active:cursor-grabbing">
-                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-lg transition-colors" title="Drag to rearrange">
+              <div className="w-full h-full card glass-glare p-6 relative cursor-grab active:cursor-grabbing">
+                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 liquid-glass-pill p-1.5 rounded-xl transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-4 w-4" />
                 </div>
                 <div className="flex items-center justify-between mb-5">
@@ -495,7 +508,7 @@ export default function Dashboard() {
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => setCalendarMonth(m => new Date(m.getFullYear(), m.getMonth() - 1, 1))}
-                      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400"
+                      className="p-1.5 rounded-lg hover:bg-white/60 dark:hover:bg-white/10 transition-colors text-slate-500 dark:text-slate-400 cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -505,7 +518,7 @@ export default function Dashboard() {
                     <button
                       onClick={() => setCalendarMonth(m => new Date(m.getFullYear(), m.getMonth() + 1, 1))}
                       disabled={isSameMonth(calendarMonth, new Date())}
-                      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                      className="p-1.5 rounded-lg hover:bg-white/60 dark:hover:bg-white/10 transition-colors text-slate-500 dark:text-slate-400 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
@@ -527,8 +540,8 @@ export default function Dashboard() {
           } else if (id === 'category-chart') {
             wrapperClasses = "w-full lg:w-[calc(50%-10px)] transition-all duration-300 group";
             widgetContent = (
-              <div className="w-full h-full card p-6 flex flex-col relative cursor-grab active:cursor-grabbing">
-                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-lg transition-colors" title="Drag to rearrange">
+              <div className="w-full h-full card glass-glare p-6 flex flex-col relative cursor-grab active:cursor-grabbing">
+                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 liquid-glass-pill p-1.5 rounded-xl transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-4 w-4" />
                 </div>
                 <div className="flex items-center justify-between mb-2 pointer-events-none">
@@ -576,11 +589,11 @@ export default function Dashboard() {
             );
           } else if (id === 'recent-transactions') {
             widgetContent = (
-              <div className="w-full h-full card p-0 overflow-hidden flex flex-col relative cursor-grab active:cursor-grabbing">
-                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-lg transition-colors" title="Drag to rearrange">
+              <div className="w-full h-full card glass-glare p-0 overflow-hidden flex flex-col relative cursor-grab active:cursor-grabbing">
+                <div className="absolute top-4 right-4 z-20 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 liquid-glass-pill p-1.5 rounded-xl transition-colors" title="Drag to rearrange">
                   <GripHorizontal className="h-4 w-4" />
                 </div>
-                <div className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 pointer-events-none">
+                <div className="p-6 pb-4 border-b border-black/5 dark:border-white/10 pointer-events-none">
                   <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Recent Transactions</h3>
                 </div>
                 <div className="flex-1 p-6 pt-4 space-y-5">
@@ -588,7 +601,7 @@ export default function Dashboard() {
                     recent.map((expense) => (
                       <div key={expense.id} className="flex items-center justify-between group">
                         <div className="flex items-center gap-3.5">
-                          <div className="h-10 w-10 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800 group-hover:bg-teal-50 dark:group-hover:bg-teal-900/30 transition-colors flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400">
+                          <div className="h-10 w-10 shrink-0 rounded-2xl bg-slate-100/80 dark:bg-white/8 border border-white/40 dark:border-white/10 group-hover:bg-teal-500/15 transition-colors flex items-center justify-center text-slate-500 dark:text-slate-400 group-hover:text-teal-500">
                             <CreditCard className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
@@ -598,7 +611,7 @@ export default function Dashboard() {
                             </p>
                           </div>
                         </div>
-                        <div className="font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                        <div className="font-bold font-sf-mono text-slate-900 dark:text-white whitespace-nowrap">
                           ₹{Number(expense.amount).toFixed(2)}
                         </div>
                       </div>

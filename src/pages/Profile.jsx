@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { Loader2, CheckCircle, AlertCircle, Eye, EyeOff, User, Lock, Mail, ShieldCheck, BadgeCheck, Zap, Shield, Activity, Wallet, BookOpen, Landmark, Laptop, Monitor, Smartphone, HardDrive, Bell, ToggleRight, ToggleLeft, AtSign, Camera, Phone } from 'lucide-react';
 import { usePageGreeting } from '../hooks/usePageGreeting';
+import HoloTiltCard from '../components/Common/HoloTiltCard';
 
 export default function Profile() {
   usePageGreeting("Welcome to your profile .");
@@ -334,12 +335,20 @@ export default function Profile() {
       `}</style>
 
       <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2 mb-0.5">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30">Identity Pass</span>
+        </div>
         <h2 className="text-3xl font-black text-slate-900 dark:text-white tracking-tighter">Your Identity</h2>
-        <p className="text-slate-500 text-sm font-medium">Manage your elite financial credentials.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm font-medium">Manage your elite financial credentials.</p>
       </div>
 
-      <div className="relative group perspective-1000">
-        <div className="relative overflow-hidden bg-linear-to-br from-slate-900 via-slate-800 to-slate-900 rounded-[2.5rem] p-8 text-white shadow-2xl border border-white/10 transition-all duration-700 hover:rotate-y-2">
+      <div className="relative group">
+        <HoloTiltCard
+          maxTilt={6}
+          spotlightSize={420}
+          spotlightColor="rgba(52, 211, 153, 0.18)"
+          className="glass-glare relative overflow-hidden bg-linear-to-br from-slate-900/90 via-slate-800/80 to-teal-950/80 backdrop-blur-3xl rounded-[2.5rem] p-8 text-white shadow-[0_24px_60px_rgba(0,0,0,0.45),inset_0_1.5px_2px_rgba(255,255,255,0.28)] border border-white/25"
+        >
           {/* Shimmer Effect */}
           <div className="absolute inset-0 bg-linear-to-tr from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out pointer-events-none" />
           
@@ -442,52 +451,52 @@ export default function Profile() {
           {/* Background Patterns */}
           <div className="absolute top-0 right-0 h-64 w-64 bg-emerald-500/5 blur-[80px] rounded-full pointer-events-none" />
           <div className="absolute bottom-0 left-0 h-40 w-40 bg-teal-500/5 blur-[60px] rounded-full pointer-events-none" />
-        </div>
+        </HoloTiltCard>
       </div>
 
       {/* Account Statistics */}
       <div className="grid grid-cols-2 gap-4">
-         <div className="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-4xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="h-10 w-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg shrink-0">
-               <Activity className="h-5 w-5 text-emerald-400" />
+         <div className="card glass-glare p-5 rounded-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="h-10 w-10 bg-emerald-500/15 border border-emerald-400/30 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
+               <Activity className="h-5 w-5 text-emerald-500" />
             </div>
             <div>
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Transactions</p>
-               <p className="text-lg font-black text-slate-900 dark:text-white mt-1">{stats.totalTransactions}</p>
+               <p className="text-lg font-black font-sf-mono text-slate-900 dark:text-white mt-1">{stats.totalTransactions}</p>
             </div>
          </div>
-         <div className="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-4xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="h-10 w-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg shrink-0">
-               <Wallet className="h-5 w-5 text-emerald-400" />
+         <div className="card glass-glare p-5 rounded-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="h-10 w-10 bg-teal-500/15 border border-teal-400/30 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
+               <Wallet className="h-5 w-5 text-teal-500" />
             </div>
             <div>
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Expenses</p>
-               <p className="text-lg font-black text-slate-900 dark:text-white mt-1">₹{stats.totalExpenses.toLocaleString('en-IN')}</p>
+               <p className="text-lg font-black font-sf-mono text-slate-900 dark:text-white mt-1">₹{stats.totalExpenses.toLocaleString('en-IN')}</p>
             </div>
          </div>
-         <div className="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-4xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="h-10 w-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg shrink-0">
-               <BookOpen className="h-5 w-5 text-emerald-400" />
+         <div className="card glass-glare p-5 rounded-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="h-10 w-10 bg-indigo-500/15 border border-indigo-400/30 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
+               <BookOpen className="h-5 w-5 text-indigo-500" />
             </div>
             <div>
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Academic Records</p>
-               <p className="text-lg font-black text-slate-900 dark:text-white mt-1">{stats.academicRecords}</p>
+               <p className="text-lg font-black font-sf-mono text-slate-900 dark:text-white mt-1">{stats.academicRecords}</p>
             </div>
          </div>
-         <div className="bg-slate-50 dark:bg-slate-900/40 p-5 rounded-4xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="h-10 w-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg shrink-0">
-               <Landmark className="h-5 w-5 text-emerald-400" />
+         <div className="card glass-glare p-5 rounded-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="h-10 w-10 bg-amber-500/15 border border-amber-400/30 rounded-2xl flex items-center justify-center shadow-sm shrink-0">
+               <Landmark className="h-5 w-5 text-amber-500" />
             </div>
             <div>
                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Savings Accounts</p>
-               <p className="text-lg font-black text-slate-900 dark:text-white mt-1">{stats.savingsAccounts}</p>
+               <p className="text-lg font-black font-sf-mono text-slate-900 dark:text-white mt-1">{stats.savingsAccounts}</p>
             </div>
          </div>
       </div>
 
       <div className="grid gap-8">
         {/* Username Card */}
-        <div className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group">
+        <div className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group">
           <div className="flex items-center gap-4 mb-8">
             <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
               <AtSign className="h-6 w-6 text-emerald-400" />
@@ -548,7 +557,7 @@ export default function Profile() {
         </div>
 
         {/* Phone Card */}
-        <div id="phone-section" className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group scroll-mt-24">
+        <div id="phone-section" className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group scroll-mt-24">
           <div className="flex items-center gap-4 mb-8">
             <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
               <Phone className="h-6 w-6 text-emerald-400" />
@@ -645,7 +654,7 @@ export default function Profile() {
         </div>
 
         {/* Security / Update Card */}
-        <div className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group">
+        <div className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group">
           <div className="flex items-center gap-4 mb-8">
             <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
               <Lock className="h-6 w-6 text-emerald-400" />
@@ -731,7 +740,7 @@ export default function Profile() {
         </div>
 
         {/* Device Management */}
-        <div className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group">
+        <div className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group">
           <div className="flex items-center gap-4 mb-8">
              <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg">
                 <Laptop className="h-6 w-6 text-emerald-400" />
@@ -773,7 +782,7 @@ export default function Profile() {
 
 
         {/* Storage Usage */}
-        <div className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group">
+        <div className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group">
           <div className="flex items-center gap-4 mb-6">
              <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg">
                 <HardDrive className="h-6 w-6 text-emerald-400" />
@@ -795,7 +804,7 @@ export default function Profile() {
         </div>
 
         {/* Notification Settings */}
-        <div className="relative overflow-hidden bg-slate-50 dark:bg-slate-900/40 backdrop-blur-xl rounded-[2.5rem] border border-slate-200 dark:border-slate-800 shadow-sm p-8 group">
+        <div className="card glass-glare relative overflow-hidden rounded-[2.5rem] p-8 group">
           <div className="flex items-center gap-4 mb-8">
              <div className="h-12 w-12 rounded-2xl bg-slate-900 flex items-center justify-center shadow-lg">
                 <Bell className="h-6 w-6 text-emerald-400" />
